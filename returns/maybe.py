@@ -2,27 +2,16 @@ from abc import ABC
 from collections.abc import Callable, Generator, Iterator
 from functools import wraps
 from typing import TYPE_CHECKING, Any, ClassVar, Optional, TypeVar, final
-
 from typing_extensions import Never, ParamSpec
-
 from returns.interfaces.specific.maybe import MaybeBased2
 from returns.primitives.container import BaseContainer, container_equality
 from returns.primitives.exceptions import UnwrapFailedError
 from returns.primitives.hkt import Kind1, SupportsKind1
-
-# Definitions:
 _ValueType_co = TypeVar('_ValueType_co', covariant=True)
 _NewValueType = TypeVar('_NewValueType')
-
 _FuncParams = ParamSpec('_FuncParams')
 
-
-class Maybe(  # type: ignore[type-var]
-    BaseContainer,
-    SupportsKind1['Maybe', _ValueType_co],
-    MaybeBased2[_ValueType_co, None],
-    ABC,
-):
+class Maybe(BaseContainer, SupportsKind1['Maybe', _ValueType_co], MaybeBased2[_ValueType_co, None], ABC):
     """
     Represents a result of a series of computations that can return ``None``.
 
@@ -34,22 +23,13 @@ class Maybe(  # type: ignore[type-var]
         - https://github.com/gcanti/fp-ts/blob/master/docs/modules/Option.ts.md
 
     """
-
     __slots__ = ()
-
     _inner_value: _ValueType_co | None
     __match_args__ = ('_inner_value',)
-
-    #: Alias for `Nothing`
     empty: ClassVar['Maybe[Any]']
-
-    #: Typesafe equality comparison with other `Result` objects.
     equals = container_equality
 
-    def map(
-        self,
-        function: Callable[[_ValueType_co], _NewValueType],
-    ) -> 'Maybe[_NewValueType]':
+    def map(self, function: Callable[[_ValueType_co], _NewValueType]) -> 'Maybe[_NewValueType]':
         """
         Composes successful container with a pure function.
 
@@ -63,11 +43,9 @@ class Maybe(  # type: ignore[type-var]
           >>> assert Nothing.map(mappable) == Nothing
 
         """
+        pass
 
-    def apply(
-        self,
-        function: Kind1['Maybe', Callable[[_ValueType_co], _NewValueType]],
-    ) -> 'Maybe[_NewValueType]':
+    def apply(self, function: Kind1['Maybe', Callable[[_ValueType_co], _NewValueType]]) -> 'Maybe[_NewValueType]':
         """
         Calls a wrapped function in a container on this container.
 
@@ -84,11 +62,9 @@ class Maybe(  # type: ignore[type-var]
           >>> assert Nothing.apply(Nothing) == Nothing
 
         """
+        pass
 
-    def bind(
-        self,
-        function: Callable[[_ValueType_co], Kind1['Maybe', _NewValueType]],
-    ) -> 'Maybe[_NewValueType]':
+    def bind(self, function: Callable[[_ValueType_co], Kind1['Maybe', _NewValueType]]) -> 'Maybe[_NewValueType]':
         """
         Composes successful container with a function that returns a container.
 
@@ -102,11 +78,9 @@ class Maybe(  # type: ignore[type-var]
           >>> assert Nothing.bind(bindable) == Nothing
 
         """
+        pass
 
-    def bind_optional(
-        self,
-        function: Callable[[_ValueType_co], _NewValueType | None],
-    ) -> 'Maybe[_NewValueType]':
+    def bind_optional(self, function: Callable[[_ValueType_co], _NewValueType | None]) -> 'Maybe[_NewValueType]':
         """
         Binds a function returning an optional value over a container.
 
@@ -122,11 +96,9 @@ class Maybe(  # type: ignore[type-var]
           >>> assert Some('').bind_optional(bindable) == Nothing
 
         """
+        pass
 
-    def lash(
-        self,
-        function: Callable[[Any], Kind1['Maybe', _ValueType_co]],
-    ) -> 'Maybe[_ValueType_co]':
+    def lash(self, function: Callable[[Any], Kind1['Maybe', _ValueType_co]]) -> 'Maybe[_ValueType_co]':
         """
         Composes failed container with a function that returns a container.
 
@@ -144,16 +116,14 @@ class Maybe(  # type: ignore[type-var]
         with different ``Result`` like operations.
 
         """
+        pass
 
     def __iter__(self) -> Iterator[_ValueType_co]:
         """API for :ref:`do-notation`."""
         yield self.unwrap()
 
     @classmethod
-    def do(
-        cls,
-        expr: Generator[_NewValueType, None, None],
-    ) -> 'Maybe[_NewValueType]':
+    def do(cls, expr: Generator[_NewValueType, None, None]) -> 'Maybe[_NewValueType]':
         """
         Allows working with unwrapped values of containers in a safe way.
 
@@ -176,15 +146,9 @@ class Maybe(  # type: ignore[type-var]
         See :ref:`do-notation` to learn more.
 
         """
-        try:
-            return Maybe.from_value(next(expr))
-        except UnwrapFailedError as exc:
-            return exc.halted_container  # type: ignore
+        pass
 
-    def value_or(
-        self,
-        default_value: _NewValueType,
-    ) -> _ValueType_co | _NewValueType:
+    def value_or(self, default_value: _NewValueType) -> _ValueType_co | _NewValueType:
         """
         Get value from successful container or default value from failed one.
 
@@ -195,11 +159,9 @@ class Maybe(  # type: ignore[type-var]
           >>> assert Nothing.value_or(1) == 1
 
         """
+        pass
 
-    def or_else_call(
-        self,
-        function: Callable[[], _NewValueType],
-    ) -> _ValueType_co | _NewValueType:
+    def or_else_call(self, function: Callable[[], _NewValueType]) -> _ValueType_co | _NewValueType:
         """
         Get value from successful container or default value from failed one.
 
@@ -232,6 +194,7 @@ class Maybe(  # type: ignore[type-var]
           ValueError: Nothing!
 
         """
+        pass
 
     def unwrap(self) -> _ValueType_co:
         """
@@ -249,6 +212,7 @@ class Maybe(  # type: ignore[type-var]
           returns.primitives.exceptions.UnwrapFailedError
 
         """
+        pass
 
     def failure(self) -> None:
         """
@@ -266,12 +230,10 @@ class Maybe(  # type: ignore[type-var]
           returns.primitives.exceptions.UnwrapFailedError
 
         """
+        pass
 
     @classmethod
-    def from_value(
-        cls,
-        inner_value: _NewValueType,
-    ) -> 'Maybe[_NewValueType]':
+    def from_value(cls, inner_value: _NewValueType) -> 'Maybe[_NewValueType]':
         """
         Creates new instance of ``Maybe`` container based on a value.
 
@@ -282,13 +244,10 @@ class Maybe(  # type: ignore[type-var]
           >>> assert Maybe.from_value(None) == Some(None)
 
         """
-        return Some(inner_value)
+        pass
 
     @classmethod
-    def from_optional(
-        cls,
-        inner_value: _NewValueType | None,
-    ) -> 'Maybe[_NewValueType]':
+    def from_optional(cls, inner_value: _NewValueType | None) -> 'Maybe[_NewValueType]':
         """
         Creates new instance of ``Maybe`` container based on an optional value.
 
@@ -299,20 +258,15 @@ class Maybe(  # type: ignore[type-var]
           >>> assert Maybe.from_optional(None) == Nothing
 
         """
-        if inner_value is None:
-            return _Nothing(inner_value)
-        return Some(inner_value)
+        pass
 
     def __bool__(self) -> bool:
         """Convert (or treat) an instance of ``Maybe`` as a boolean."""
 
-
 @final
 class _Nothing(Maybe[Any]):
     """Represents an empty state."""
-
     __slots__ = ()
-
     _inner_value: None
     _instance: Optional['_Nothing'] = None
 
@@ -321,7 +275,7 @@ class _Nothing(Maybe[Any]):
             cls._instance = object.__new__(cls)
         return cls._instance
 
-    def __init__(self, inner_value: None = None) -> None:  # noqa: WPS632
+    def __init__(self, inner_value: None=None) -> None:
         """
         Private constructor for ``_Nothing`` type.
 
@@ -347,44 +301,43 @@ class _Nothing(Maybe[Any]):
 
     def map(self, function):
         """Does nothing for ``Nothing``."""
-        return self
+        pass
 
     def apply(self, container):
         """Does nothing for ``Nothing``."""
-        return self
+        pass
 
     def bind(self, function):
         """Does nothing for ``Nothing``."""
-        return self
+        pass
 
     def bind_optional(self, function):
         """Does nothing."""
-        return self
+        pass
 
     def lash(self, function):
         """Composes this container with a function returning container."""
-        return function(None)
+        pass
 
     def value_or(self, default_value):
         """Returns default value."""
-        return default_value
+        pass
 
     def or_else_call(self, function):
         """Returns the result of a passed function."""
-        return function()
+        pass
 
     def unwrap(self):
         """Raises an exception, since it does not have a value inside."""
-        raise UnwrapFailedError(self)
+        pass
 
     def failure(self) -> None:
         """Returns failed value."""
-        return self._inner_value
+        pass
 
     def __bool__(self):
         """Returns ``False``."""
         return False
-
 
 @final
 class Some(Maybe[_ValueType_co]):
@@ -393,54 +346,49 @@ class Some(Maybe[_ValueType_co]):
 
     Quite similar to ``Success`` type.
     """
-
     __slots__ = ()
-
     _inner_value: _ValueType_co
 
     def __init__(self, inner_value: _ValueType_co) -> None:
         """Some constructor."""
         super().__init__(inner_value)
-
-    if not TYPE_CHECKING:  # noqa: WPS604  # pragma: no branch
+    if not TYPE_CHECKING:
 
         def bind(self, function):
             """Binds current container to a function that returns container."""
-            return function(self._inner_value)
+            pass
 
         def bind_optional(self, function):
             """Binds a function returning an optional value over a container."""
-            return Maybe.from_optional(function(self._inner_value))
+            pass
 
         def unwrap(self):
             """Returns inner value for successful container."""
-            return self._inner_value
+            pass
 
     def map(self, function):
         """Composes current container with a pure function."""
-        return Some(function(self._inner_value))
+        pass
 
     def apply(self, container):
         """Calls a wrapped function in a container on this container."""
-        if isinstance(container, Some):
-            return self.map(container.unwrap())  # type: ignore
-        return container
+        pass
 
     def lash(self, function):
         """Does nothing for ``Some``."""
-        return self
+        pass
 
     def value_or(self, default_value):
         """Returns inner value for successful container."""
-        return self._inner_value
+        pass
 
     def or_else_call(self, function):
         """Returns inner value for successful container."""
-        return self._inner_value
+        pass
 
     def failure(self):
         """Raises exception for successful container."""
-        raise UnwrapFailedError(self)
+        pass
 
     def __bool__(self):
         """
@@ -450,16 +398,10 @@ class Some(Maybe[_ValueType_co]):
         as ``True``, even ``Something(None)``.
         """
         return True
-
-
-#: Public unit value of protected :class:`~_Nothing` type.
 Nothing: Maybe[Never] = _Nothing()
 Maybe.empty = Nothing
 
-
-def maybe(
-    function: Callable[_FuncParams, _ValueType_co | None],
-) -> Callable[_FuncParams, Maybe[_ValueType_co]]:
+def maybe(function: Callable[_FuncParams, _ValueType_co | None]) -> Callable[_FuncParams, Maybe[_ValueType_co]]:
     """
     Decorator to convert ``None``-returning function to ``Maybe`` container.
 
@@ -480,12 +422,4 @@ def maybe(
       >>> assert might_be_none(1) == Some(1.0)
 
     """
-
-    @wraps(function)
-    def decorator(
-        *args: _FuncParams.args,
-        **kwargs: _FuncParams.kwargs,
-    ) -> Maybe[_ValueType_co]:
-        return Maybe.from_optional(function(*args, **kwargs))
-
-    return decorator
+    pass

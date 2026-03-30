@@ -1,28 +1,15 @@
 from collections.abc import Callable
 from typing import TypeVar
-
 from returns.interfaces.bimappable import BiMappableN
 from returns.primitives.hkt import Kinded, KindN, kinded
-
 _FirstType = TypeVar('_FirstType')
 _SecondType = TypeVar('_SecondType')
 _ThirdType = TypeVar('_ThirdType')
-
 _UpdatedType1 = TypeVar('_UpdatedType1')
 _UpdatedType2 = TypeVar('_UpdatedType2')
-
 _BiMappableKind = TypeVar('_BiMappableKind', bound=BiMappableN)
 
-
-def bimap(
-    on_first: Callable[[_FirstType], _UpdatedType1],
-    on_second: Callable[[_SecondType], _UpdatedType2],
-) -> Kinded[
-    Callable[
-        [KindN[_BiMappableKind, _FirstType, _SecondType, _ThirdType]],
-        KindN[_BiMappableKind, _UpdatedType1, _UpdatedType2, _ThirdType],
-    ]
-]:
+def bimap(on_first: Callable[[_FirstType], _UpdatedType1], on_second: Callable[[_SecondType], _UpdatedType2]) -> Kinded[Callable[[KindN[_BiMappableKind, _FirstType, _SecondType, _ThirdType]], KindN[_BiMappableKind, _UpdatedType1, _UpdatedType2, _ThirdType]]]:
     """
     Maps container on both: first and second arguments.
 
@@ -50,11 +37,4 @@ def bimap(
     for more info.
 
     """
-
-    @kinded
-    def factory(
-        container: KindN[_BiMappableKind, _FirstType, _SecondType, _ThirdType],
-    ) -> KindN[_BiMappableKind, _UpdatedType1, _UpdatedType2, _ThirdType]:
-        return container.map(on_first).alt(on_second)
-
-    return factory
+    pass

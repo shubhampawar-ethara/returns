@@ -1,8 +1,6 @@
 from __future__ import annotations
-
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, ClassVar, TypeAlias, TypeVar, final
-
 from returns.functions import identity
 from returns.future import FutureResult
 from returns.interfaces.specific import reader
@@ -10,42 +8,21 @@ from returns.io import IOResult
 from returns.primitives.container import BaseContainer
 from returns.primitives.hkt import Kind2, SupportsKind2, dekind
 from returns.result import Result
-
 if TYPE_CHECKING:
-    # We need this condition to make sure Python can solve cycle imports.
-    # But, since we only use these values in types, it is not important.
-    from returns.context.requires_context_future_result import (
-        RequiresContextFutureResult,
-    )
-    from returns.context.requires_context_ioresult import (
-        RequiresContextIOResult,
-    )
+    from returns.context.requires_context_future_result import RequiresContextFutureResult
+    from returns.context.requires_context_ioresult import RequiresContextIOResult
     from returns.context.requires_context_result import RequiresContextResult
-
-# Context:
 _EnvType_contra = TypeVar('_EnvType_contra', contravariant=True)
 _NewEnvType = TypeVar('_NewEnvType')
 _ReturnType_co = TypeVar('_ReturnType_co', covariant=True)
 _NewReturnType = TypeVar('_NewReturnType')
-
 _ValueType = TypeVar('_ValueType')
 _ErrorType = TypeVar('_ErrorType')
-
-# Helpers:
 _FirstType = TypeVar('_FirstType')
-
-# Type Aliases:
-#: Sometimes ``RequiresContext`` and other similar types might be used with
-#: no explicit dependencies so we need to have this type alias for Any.
 NoDeps = Any
 
-
 @final
-class RequiresContext(  # type: ignore[type-var]
-    BaseContainer,
-    SupportsKind2['RequiresContext', _ReturnType_co, _EnvType_contra],
-    reader.ReaderBased2[_ReturnType_co, _EnvType_contra],
-):
+class RequiresContext(BaseContainer, SupportsKind2['RequiresContext', _ReturnType_co, _EnvType_contra], reader.ReaderBased2[_ReturnType_co, _EnvType_contra]):
     """
     The ``RequiresContext`` container.
 
@@ -75,19 +52,11 @@ class RequiresContext(  # type: ignore[type-var]
         - https://bit.ly/2R8l4WK
 
     """
-
     __slots__ = ()
-
-    #: This field has an extra 'RequiresContext' just because `mypy` needs it.
     _inner_value: Callable[[_EnvType_contra], _ReturnType_co]
-
-    #: A convenient placeholder to call methods created by `.from_value()`:
     no_args: ClassVar[NoDeps] = object()
 
-    def __init__(
-        self,
-        inner_value: Callable[[_EnvType_contra], _ReturnType_co],
-    ) -> None:
+    def __init__(self, inner_value: Callable[[_EnvType_contra], _ReturnType_co]) -> None:
         """
         Public constructor for this type. Also required for typing.
 
@@ -126,10 +95,7 @@ class RequiresContext(  # type: ignore[type-var]
         """
         return self._inner_value(deps)
 
-    def map(
-        self,
-        function: Callable[[_ReturnType_co], _NewReturnType],
-    ) -> RequiresContext[_NewReturnType, _EnvType_contra]:
+    def map(self, function: Callable[[_ReturnType_co], _NewReturnType]) -> RequiresContext[_NewReturnType, _EnvType_contra]:
         """
         Allows to compose functions inside the wrapped container.
 
@@ -148,16 +114,9 @@ class RequiresContext(  # type: ignore[type-var]
           >>> assert first(False).map(lambda number: number * 10)(0.1) -1.0
 
         """
-        return RequiresContext(lambda deps: function(self(deps)))
+        pass
 
-    def apply(
-        self,
-        container: Kind2[
-            RequiresContext,
-            Callable[[_ReturnType_co], _NewReturnType],
-            _EnvType_contra,
-        ],
-    ) -> RequiresContext[_NewReturnType, _EnvType_contra]:
+    def apply(self, container: Kind2[RequiresContext, Callable[[_ReturnType_co], _NewReturnType], _EnvType_contra]) -> RequiresContext[_NewReturnType, _EnvType_contra]:
         """
         Calls a wrapped function in a container on this container.
 
@@ -169,17 +128,9 @@ class RequiresContext(  # type: ignore[type-var]
           ... )(...) == 'ab'
 
         """
-        return RequiresContext(
-            lambda deps: self.map(dekind(container)(deps))(deps),
-        )
+        pass
 
-    def bind(
-        self,
-        function: Callable[
-            [_ReturnType_co],
-            Kind2[RequiresContext, _NewReturnType, _EnvType_contra],
-        ],
-    ) -> RequiresContext[_NewReturnType, _EnvType_contra]:
+    def bind(self, function: Callable[[_ReturnType_co], Kind2[RequiresContext, _NewReturnType, _EnvType_contra]]) -> RequiresContext[_NewReturnType, _EnvType_contra]:
         """
         Composes a container with a function returning another container.
 
@@ -206,15 +157,10 @@ class RequiresContext(  # type: ignore[type-var]
           >>> assert first(False).bind(second)(2) == '<'
 
         """
-        return RequiresContext(lambda deps: dekind(function(self(deps)))(deps))
-
-    #: Alias for `bind_context` method, it is the same as `bind` here.
+        pass
     bind_context = bind
 
-    def modify_env(
-        self,
-        function: Callable[[_NewEnvType], _EnvType_contra],
-    ) -> RequiresContext[_ReturnType_co, _NewEnvType]:
+    def modify_env(self, function: Callable[[_NewEnvType], _EnvType_contra]) -> RequiresContext[_ReturnType_co, _NewEnvType]:
         """
         Allows to modify the environment type.
 
@@ -228,7 +174,7 @@ class RequiresContext(  # type: ignore[type-var]
           >>> assert mul(3).modify_env(int)('2') == 6
 
         """
-        return RequiresContext(lambda deps: self(function(deps)))
+        pass
 
     @classmethod
     def ask(cls) -> RequiresContext[_EnvType_contra, _EnvType_contra]:
@@ -310,13 +256,10 @@ class RequiresContext(  # type: ignore[type-var]
             - https://dev.to/gcanti/getting-started-with-fp-ts-reader-1ie5
 
         """
-        return RequiresContext(identity)
+        pass
 
     @classmethod
-    def from_value(
-        cls,
-        inner_value: _FirstType,
-    ) -> RequiresContext[_FirstType, NoDeps]:
+    def from_value(cls, inner_value: _FirstType) -> RequiresContext[_FirstType, NoDeps]:
         """
         Used to return some specific value from the container.
 
@@ -333,13 +276,10 @@ class RequiresContext(  # type: ignore[type-var]
 
         Might be used with or without direct type hint.
         """
-        return RequiresContext(lambda _: inner_value)
+        pass
 
     @classmethod
-    def from_context(
-        cls,
-        inner_value: RequiresContext[_NewReturnType, _NewEnvType],
-    ) -> RequiresContext[_NewReturnType, _NewEnvType]:
+    def from_context(cls, inner_value: RequiresContext[_NewReturnType, _NewEnvType]) -> RequiresContext[_NewReturnType, _NewEnvType]:
         """
         Used to create new containers from existing ones.
 
@@ -352,15 +292,10 @@ class RequiresContext(  # type: ignore[type-var]
           >>> assert RequiresContext.from_context(unit)(...) == unit(...)
 
         """
-        return inner_value
+        pass
 
     @classmethod
-    def from_requires_context_result(
-        cls,
-        inner_value: RequiresContextResult[
-            _ValueType, _ErrorType, _EnvType_contra
-        ],
-    ) -> RequiresContext[Result[_ValueType, _ErrorType], _EnvType_contra]:
+    def from_requires_context_result(cls, inner_value: RequiresContextResult[_ValueType, _ErrorType, _EnvType_contra]) -> RequiresContext[Result[_ValueType, _ErrorType], _EnvType_contra]:
         """
         Typecasts ``RequiresContextResult`` to ``RequiresContext`` instance.
 
@@ -379,15 +314,10 @@ class RequiresContext(  # type: ignore[type-var]
         Can be reverted with ``RequiresContextResult.from_typecast``.
 
         """
-        return RequiresContext(inner_value)
+        pass
 
     @classmethod
-    def from_requires_context_ioresult(
-        cls,
-        inner_value: RequiresContextIOResult[
-            _ValueType, _ErrorType, _EnvType_contra
-        ],
-    ) -> RequiresContext[IOResult[_ValueType, _ErrorType], _EnvType_contra]:
+    def from_requires_context_ioresult(cls, inner_value: RequiresContextIOResult[_ValueType, _ErrorType, _EnvType_contra]) -> RequiresContext[IOResult[_ValueType, _ErrorType], _EnvType_contra]:
         """
         Typecasts ``RequiresContextIOResult`` to ``RequiresContext`` instance.
 
@@ -406,17 +336,10 @@ class RequiresContext(  # type: ignore[type-var]
         Can be reverted with ``RequiresContextIOResult.from_typecast``.
 
         """
-        return RequiresContext(inner_value)
+        pass
 
     @classmethod
-    def from_requires_context_future_result(
-        cls,
-        inner_value: RequiresContextFutureResult[
-            _ValueType,
-            _ErrorType,
-            _EnvType_contra,
-        ],
-    ) -> RequiresContext[FutureResult[_ValueType, _ErrorType], _EnvType_contra]:
+    def from_requires_context_future_result(cls, inner_value: RequiresContextFutureResult[_ValueType, _ErrorType, _EnvType_contra]) -> RequiresContext[FutureResult[_ValueType, _ErrorType], _EnvType_contra]:
         """
         Typecasts ``RequiresContextIOResult`` to ``RequiresContext`` instance.
 
@@ -440,10 +363,5 @@ class RequiresContext(  # type: ignore[type-var]
         Can be reverted with ``RequiresContextFutureResult.from_typecast``.
 
         """
-        return RequiresContext(inner_value)
-
-
-# Aliases
-
-#: Sometimes `RequiresContext` is too long to type.
+        pass
 Reader: TypeAlias = RequiresContext

@@ -1,39 +1,14 @@
 from collections.abc import Iterator
 from itertools import starmap
 from typing import Final, final
-
 from mypy.nodes import ARG_STAR, ARG_STAR2
 from mypy.plugin import FunctionContext
-from mypy.types import (
-    CallableType,
-    FunctionLike,
-    Instance,
-    Overloaded,
-    ProperType,
-    TypeType,
-    get_proper_type,
-)
-
+from mypy.types import CallableType, FunctionLike, Instance, Overloaded, ProperType, TypeType, get_proper_type
 from returns.contrib.mypy._structures.args import FuncArg
-from returns.contrib.mypy._typeops.analtype import (
-    analyze_call,
-    safe_translate_to_function,
-)
+from returns.contrib.mypy._typeops.analtype import analyze_call, safe_translate_to_function
 from returns.contrib.mypy._typeops.inference import CallableInference
-from returns.contrib.mypy._typeops.transform_callable import (
-    Functions,
-    Intermediate,
-    detach_callable,
-    proper_type,
-)
-
-_SUPPORTED_TYPES: Final = (
-    CallableType,
-    Instance,
-    TypeType,
-    Overloaded,
-)
-
+from returns.contrib.mypy._typeops.transform_callable import Functions, Intermediate, detach_callable, proper_type
+_SUPPORTED_TYPES: Final = (CallableType, Instance, TypeType, Overloaded)
 
 def analyze(ctx: FunctionContext) -> ProperType:
     """
@@ -48,32 +23,7 @@ def analyze(ctx: FunctionContext) -> ProperType:
     Internally we just reduce the original function's argument count.
     And drop some of them from function's signature.
     """
-    default_return = get_proper_type(ctx.default_return_type)
-    if not isinstance(default_return, CallableType):
-        return default_return
-
-    function_def = get_proper_type(ctx.arg_types[0][0])
-    func_args = _AppliedArgs(ctx)
-
-    if len(list(filter(len, ctx.arg_types))) == 1:
-        return function_def  # this means, that `partial(func)` is called
-    if not isinstance(function_def, _SUPPORTED_TYPES):
-        return default_return
-    if isinstance(function_def, Instance | TypeType):
-        # We force `Instance` and similar types to coercse to callable:
-        function_def = func_args.get_callable_from_context()
-
-    is_valid, applied_args = func_args.build_from_context()
-    if not isinstance(function_def, CallableType | Overloaded) or not is_valid:
-        return default_return
-
-    return _PartialFunctionReducer(
-        default_return,
-        function_def,
-        applied_args,
-        ctx,
-    ).new_partial()
-
+    pass
 
 @final
 class _PartialFunctionReducer:
@@ -102,13 +52,7 @@ class _PartialFunctionReducer:
     That's not an easy plugin to work with.
     """
 
-    def __init__(
-        self,
-        default_return_type: FunctionLike,
-        original: FunctionLike,
-        applied_args: list[FuncArg],
-        ctx: FunctionContext,
-    ) -> None:
+    def __init__(self, default_return_type: FunctionLike, original: FunctionLike, applied_args: list[FuncArg], ctx: FunctionContext) -> None:
         """
         Saving the things we need.
 
@@ -123,7 +67,6 @@ class _PartialFunctionReducer:
         self._original = original
         self._applied_args = applied_args
         self._ctx = ctx
-
         self._case_functions: list[CallableType] = []
         self._fallbacks: list[CallableType] = []
 
@@ -135,61 +78,13 @@ class _PartialFunctionReducer:
         where each overloaded spec is processed inducidually.
         Then we combine everything back together removing unfit parts.
         """
-        for case_function in self._original.items:
-            fallback, intermediate = self._create_intermediate(case_function)
-            self._fallbacks.append(fallback)
+        pass
 
-            if intermediate:
-                partial = self._create_partial_case(
-                    case_function,
-                    intermediate,
-                    fallback,
-                )
-                self._case_functions.append(partial)
-        return self._create_new_partial()
+    def _create_intermediate(self, case_function: CallableType) -> tuple[CallableType, CallableType | None]:
+        pass
 
-    def _create_intermediate(
-        self,
-        case_function: CallableType,
-    ) -> tuple[CallableType, CallableType | None]:
-        intermediate = Intermediate(case_function).with_applied_args(
-            self._applied_args,
-        )
-        return intermediate, analyze_call(
-            intermediate,
-            self._applied_args,
-            self._ctx,
-            show_errors=False,
-        )
-
-    def _create_partial_case(
-        self,
-        case_function: CallableType,
-        intermediate: CallableType,
-        fallback: CallableType,
-    ) -> CallableType:
-        partial = CallableInference(
-            Functions(case_function, intermediate).diff(),
-            self._ctx,
-            fallback=fallback,
-        ).from_usage(self._applied_args)
-
-        if case_function.is_generic():
-            # We can deal with really different `case_function` over here.
-            # The first one is regular `generic` function
-            # that has variables and typevars in its spec.
-            # In this case, we process `partial` the same way.
-            # It should be generic also.
-            #
-            # The second possible type of `case_function` is pseudo-generic.
-            # These are functions that contain typevars in its spec,
-            # but variables are empty.
-            # Probably these functions are already used in a generic context.
-            # So, we ignore them and do not add variables back.
-            #
-            # Regular functions are also untouched by this.
-            return detach_callable(partial)
-        return partial.copy_modified(variables=[])
+    def _create_partial_case(self, case_function: CallableType, intermediate: CallableType, fallback: CallableType) -> CallableType:
+        pass
 
     def _create_new_partial(self) -> ProperType:
         """
@@ -200,16 +95,7 @@ class _PartialFunctionReducer:
         In this scenario we analyze the set of fallbacks
         and tell user what went wrong.
         """
-        if not self._case_functions:
-            analyze_call(
-                proper_type(self._fallbacks),
-                self._applied_args,
-                self._ctx,
-                show_errors=True,
-            )
-            return self._default_return_type
-        return proper_type(self._case_functions)
-
+        pass
 
 @final
 class _AppliedArgs:
@@ -223,21 +109,11 @@ class _AppliedArgs:
         it is the applied function itself.
         """
         self._function_ctx = function_ctx
-        self._parts = zip(
-            self._function_ctx.arg_names[1:],
-            self._function_ctx.arg_types[1:],
-            self._function_ctx.arg_kinds[1:],
-            strict=False,
-        )
+        self._parts = zip(self._function_ctx.arg_names[1:], self._function_ctx.arg_types[1:], self._function_ctx.arg_kinds[1:], strict=False)
 
     def get_callable_from_context(self) -> ProperType:
         """Returns callable type from the context."""
-        return get_proper_type(
-            safe_translate_to_function(
-                self._function_ctx.arg_types[0][0],
-                self._function_ctx,
-            )
-        )
+        pass
 
     def build_from_context(self) -> tuple[bool, list[FuncArg]]:
         """
@@ -254,17 +130,7 @@ class _AppliedArgs:
         Here ``*args`` and ``**kwargs`` can be literally anything!
         In these cases we fallback to the default return type.
         """
-        applied_args = []
-        for names, types, kinds in self._parts:
-            for arg in self._generate_applied_args(
-                zip(names, types, kinds, strict=False)
-            ):
-                if arg.kind in {ARG_STAR, ARG_STAR2}:
-                    # We cannot really work with `*args`, `**kwargs`.
-                    return False, []
-
-                applied_args.append(arg)
-        return True, applied_args
+        pass
 
     def _generate_applied_args(self, arg_parts) -> Iterator[FuncArg]:
-        yield from starmap(FuncArg, arg_parts)
+        pass

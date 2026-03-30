@@ -1,42 +1,16 @@
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, TypeVar
-
-from returns.interfaces.specific.reader_future_result import (
-    ReaderFutureResultLikeN,
-)
+from returns.interfaces.specific.reader_future_result import ReaderFutureResultLikeN
 from returns.primitives.hkt import Kinded, KindN, kinded
-
 if TYPE_CHECKING:
-    from returns.context import ReaderFutureResult  # noqa: WPS433
-
+    from returns.context import ReaderFutureResult
 _FirstType = TypeVar('_FirstType')
 _SecondType = TypeVar('_SecondType')
 _ThirdType = TypeVar('_ThirdType')
 _UpdatedType = TypeVar('_UpdatedType')
+_ReaderFutureResultLikeKind = TypeVar('_ReaderFutureResultLikeKind', bound=ReaderFutureResultLikeN)
 
-_ReaderFutureResultLikeKind = TypeVar(
-    '_ReaderFutureResultLikeKind',
-    bound=ReaderFutureResultLikeN,
-)
-
-
-def bind_async_context_future_result(
-    function: Callable[
-        [_FirstType],
-        Awaitable['ReaderFutureResult[_UpdatedType, _SecondType, _ThirdType]'],
-    ],
-) -> Kinded[
-    Callable[
-        [
-            KindN[
-                _ReaderFutureResultLikeKind, _FirstType, _SecondType, _ThirdType
-            ]
-        ],
-        KindN[
-            _ReaderFutureResultLikeKind, _UpdatedType, _SecondType, _ThirdType
-        ],
-    ]
-]:
+def bind_async_context_future_result(function: Callable[[_FirstType], Awaitable['ReaderFutureResult[_UpdatedType, _SecondType, _ThirdType]']]) -> Kinded[Callable[[KindN[_ReaderFutureResultLikeKind, _FirstType, _SecondType, _ThirdType]], KindN[_ReaderFutureResultLikeKind, _UpdatedType, _SecondType, _ThirdType]]]:
     """
     Lifts function from ``RequiresContextFutureResult`` for better composition.
 
@@ -67,21 +41,4 @@ def bind_async_context_future_result(
       ... )('abc').awaitable) == IOFailure(0)
 
     """
-
-    @kinded
-    def factory(
-        container: KindN[
-            _ReaderFutureResultLikeKind,
-            _FirstType,
-            _SecondType,
-            _ThirdType,
-        ],
-    ) -> KindN[
-        _ReaderFutureResultLikeKind,
-        _UpdatedType,
-        _SecondType,
-        _ThirdType,
-    ]:
-        return container.bind_async_context_future_result(function)
-
-    return factory
+    pass

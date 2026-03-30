@@ -1,11 +1,8 @@
 from collections.abc import Callable
 from functools import wraps
 from typing import TypeVar
-
 from mypy.types import AnyType, TypeOfAny
-
 _CallableType = TypeVar('_CallableType', bound=Callable)
-
 
 def asserts_fallback_to_any(function: _CallableType) -> _CallableType:
     """
@@ -18,13 +15,4 @@ def asserts_fallback_to_any(function: _CallableType) -> _CallableType:
     just return ``Any`` and hope that someday someone reports it.
 
     """
-
-    @wraps(function)
-    def decorator(*args, **kwargs):
-        try:
-            return function(*args, **kwargs)
-        except AssertionError:
-            # TODO: log it somehow
-            return AnyType(TypeOfAny.implementation_artifact)
-
-    return decorator  # type: ignore
+    pass

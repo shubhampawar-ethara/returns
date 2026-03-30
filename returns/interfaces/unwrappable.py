@@ -1,11 +1,8 @@
 from abc import abstractmethod
 from typing import Generic, TypeVar
-
 _FirstType = TypeVar('_FirstType')
 _SecondType = TypeVar('_SecondType')
-
 _UnwrappableType = TypeVar('_UnwrappableType', bound='Unwrappable')
-
 
 class Unwrappable(Generic[_FirstType, _SecondType]):
     """
@@ -17,7 +14,6 @@ class Unwrappable(Generic[_FirstType, _SecondType]):
     Not all types can be ``Unwrappable`` because we do require
     to raise ``UnwrapFailedError`` if unwrap is not possible.
     """
-
     __slots__ = ()
 
     @abstractmethod
@@ -35,6 +31,7 @@ class Unwrappable(Generic[_FirstType, _SecondType]):
 
         This method is the opposite of :meth:`~Unwrapable.failure`.
         """
+        pass
 
     @abstractmethod
     def failure(self: _UnwrappableType) -> _SecondType:
@@ -48,3 +45,4 @@ class Unwrappable(Generic[_FirstType, _SecondType]):
 
         This method is the opposite of :meth:`~Unwrapable.unwrap`.
         """
+        pass

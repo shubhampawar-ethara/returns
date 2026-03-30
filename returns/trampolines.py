@@ -1,12 +1,9 @@
 from collections.abc import Callable
 from functools import wraps
 from typing import Generic, TypeVar, final
-
 from typing_extensions import ParamSpec
-
 _ReturnType = TypeVar('_ReturnType')
 _FuncParams = ParamSpec('_FuncParams')
-
 
 @final
 class Trampoline(Generic[_ReturnType]):
@@ -15,16 +12,9 @@ class Trampoline(Generic[_ReturnType]):
 
     Primitive to convert recursion into an actual object.
     """
-
     __slots__ = ('args', 'func', 'kwargs')
 
-    def __init__(  # noqa: WPS451
-        self,
-        func: Callable[_FuncParams, _ReturnType],
-        /,  # We use pos-only here to be able to store `kwargs` correctly.
-        *args: _FuncParams.args,
-        **kwargs: _FuncParams.kwargs,
-    ) -> None:
+    def __init__(self, func: Callable[_FuncParams, _ReturnType], /, *args: _FuncParams.args, **kwargs: _FuncParams.kwargs) -> None:
         """Save function and given arguments."""
         self.func = getattr(func, '_orig_func', func)
         self.args = args
@@ -34,10 +24,7 @@ class Trampoline(Generic[_ReturnType]):
         """Call wrapped function with given arguments."""
         return self.func(*self.args, **self.kwargs)
 
-
-def trampoline(
-    func: Callable[_FuncParams, _ReturnType | Trampoline[_ReturnType]],
-) -> Callable[_FuncParams, _ReturnType]:
+def trampoline(func: Callable[_FuncParams, _ReturnType | Trampoline[_ReturnType]]) -> Callable[_FuncParams, _ReturnType]:
     """
     Convert functions using recursion to regular functions.
 
@@ -80,16 +67,4 @@ def trampoline(
         - https://en.wikipedia.org/wiki/Tail_call
 
     """
-
-    @wraps(func)
-    def decorator(
-        *args: _FuncParams.args,
-        **kwargs: _FuncParams.kwargs,
-    ) -> _ReturnType:
-        trampoline_result = func(*args, **kwargs)
-        while isinstance(trampoline_result, Trampoline):
-            trampoline_result = trampoline_result()
-        return trampoline_result
-
-    decorator._orig_func = func  # type: ignore[attr-defined]  # noqa: SLF001
-    return decorator
+    pass

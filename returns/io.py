@@ -3,36 +3,19 @@ from collections.abc import Callable, Generator, Iterator
 from functools import wraps
 from inspect import FrameInfo
 from typing import TYPE_CHECKING, Any, TypeAlias, TypeVar, final, overload
-
 from typing_extensions import ParamSpec
-
 from returns.interfaces.specific import io, ioresult
 from returns.primitives.container import BaseContainer, container_equality
 from returns.primitives.exceptions import UnwrapFailedError
-from returns.primitives.hkt import (
-    Kind1,
-    Kind2,
-    SupportsKind1,
-    SupportsKind2,
-    dekind,
-)
+from returns.primitives.hkt import Kind1, Kind2, SupportsKind1, SupportsKind2, dekind
 from returns.result import Failure, Result, Success
-
 _ValueType_co = TypeVar('_ValueType_co', covariant=True)
 _NewValueType = TypeVar('_NewValueType')
-
 _FuncParams = ParamSpec('_FuncParams')
-
-# Result related:
 _ErrorType_co = TypeVar('_ErrorType_co', covariant=True)
 _NewErrorType = TypeVar('_NewErrorType')
 
-
-class IO(  # type: ignore[type-var]
-    BaseContainer,
-    SupportsKind1['IO', _ValueType_co],
-    io.IOLike1[_ValueType_co],
-):
+class IO(BaseContainer, SupportsKind1['IO', _ValueType_co], io.IOLike1[_ValueType_co]):
     """
     Explicit container for impure function results.
 
@@ -57,12 +40,8 @@ class IO(  # type: ignore[type-var]
         - https://gist.github.com/chris-taylor/4745921
 
     """
-
     __slots__ = ()
-
     _inner_value: _ValueType_co
-
-    #: Typesafe equality comparison with other `Result` objects.
     equals = container_equality
 
     def __init__(self, inner_value: _ValueType_co) -> None:
@@ -77,10 +56,7 @@ class IO(  # type: ignore[type-var]
         """
         super().__init__(inner_value)
 
-    def map(
-        self,
-        function: Callable[[_ValueType_co], _NewValueType],
-    ) -> 'IO[_NewValueType]':
+    def map(self, function: Callable[[_ValueType_co], _NewValueType]) -> 'IO[_NewValueType]':
         """
         Applies function to the inner value.
 
@@ -97,12 +73,9 @@ class IO(  # type: ignore[type-var]
           >>> assert IO('a').map(mappable) == IO('ab')
 
         """
-        return IO(function(self._inner_value))
+        pass
 
-    def apply(
-        self,
-        container: Kind1['IO', Callable[[_ValueType_co], _NewValueType]],
-    ) -> 'IO[_NewValueType]':
+    def apply(self, container: Kind1['IO', Callable[[_ValueType_co], _NewValueType]]) -> 'IO[_NewValueType]':
         """
         Calls a wrapped function in a container on this container.
 
@@ -125,12 +98,9 @@ class IO(  # type: ignore[type-var]
           >>> assert IO('b').apply(IO('a').apply(IO(appliable))) == IO('ab')
 
         """
-        return self.map(dekind(container)._inner_value)  # noqa: SLF001
+        pass
 
-    def bind(
-        self,
-        function: Callable[[_ValueType_co], Kind1['IO', _NewValueType]],
-    ) -> 'IO[_NewValueType]':
+    def bind(self, function: Callable[[_ValueType_co], Kind1['IO', _NewValueType]]) -> 'IO[_NewValueType]':
         """
         Applies 'function' to the result of a previous calculation.
 
@@ -145,9 +115,7 @@ class IO(  # type: ignore[type-var]
           >>> assert IO('a').bind(bindable) == IO('ab')
 
         """
-        return dekind(function(self._inner_value))
-
-    #: Alias for `bind` method. Part of the `IOLikeN` interface.
+        pass
     bind_io = bind
 
     def __iter__(self) -> Iterator[_ValueType_co]:
@@ -155,10 +123,7 @@ class IO(  # type: ignore[type-var]
         yield self._inner_value
 
     @classmethod
-    def do(
-        cls,
-        expr: Generator[_NewValueType, None, None],
-    ) -> 'IO[_NewValueType]':
+    def do(cls, expr: Generator[_NewValueType, None, None]) -> 'IO[_NewValueType]':
         """
         Allows working with unwrapped values of containers in a safe way.
 
@@ -174,7 +139,7 @@ class IO(  # type: ignore[type-var]
         See :ref:`do-notation` to learn more.
 
         """
-        return IO(next(expr))
+        pass
 
     @classmethod
     def from_value(cls, inner_value: _NewValueType) -> 'IO[_NewValueType]':
@@ -191,7 +156,7 @@ class IO(  # type: ignore[type-var]
         Part of the :class:`returns.interfaces.applicative.ApplicativeN`
         interface.
         """
-        return IO(inner_value)
+        pass
 
     @classmethod
     def from_io(cls, inner_value: 'IO[_NewValueType]') -> 'IO[_NewValueType]':
@@ -206,13 +171,10 @@ class IO(  # type: ignore[type-var]
         Part of the :class:`returns.interfaces.specific.IO.IOLikeN` interface.
 
         """
-        return inner_value
+        pass
 
     @classmethod
-    def from_ioresult(
-        cls,
-        inner_value: 'IOResult[_NewValueType, _NewErrorType]',
-    ) -> 'IO[Result[_NewValueType, _NewErrorType]]':
+    def from_ioresult(cls, inner_value: 'IOResult[_NewValueType, _NewErrorType]') -> 'IO[Result[_NewValueType, _NewErrorType]]':
         """
         Converts ``IOResult[a, b]`` back to ``IO[Result[a, b]]``.
 
@@ -226,15 +188,9 @@ class IO(  # type: ignore[type-var]
 
         Is the reverse of :meth:`returns.io.IOResult.from_typecast`.
         """
-        return IO(inner_value._inner_value)  # noqa: SLF001
+        pass
 
-
-# Helper functions:
-
-
-def impure(
-    function: Callable[_FuncParams, _NewValueType],
-) -> Callable[_FuncParams, IO[_NewValueType]]:
+def impure(function: Callable[_FuncParams, _NewValueType]) -> Callable[_FuncParams, IO[_NewValueType]]:
     """
     Decorator to mark function that it returns :class:`~IO` container.
 
@@ -254,26 +210,9 @@ def impure(
       >>> assert function(1) == IO(2)
 
     """
+    pass
 
-    @wraps(function)
-    def decorator(
-        *args: _FuncParams.args,
-        **kwargs: _FuncParams.kwargs,
-    ) -> IO[_NewValueType]:
-        return IO(function(*args, **kwargs))
-
-    return decorator
-
-
-# IO and Result:
-
-
-class IOResult(  # type: ignore[type-var]
-    BaseContainer,
-    SupportsKind2['IOResult', _ValueType_co, _ErrorType_co],
-    ioresult.IOResultBased2[_ValueType_co, _ErrorType_co],
-    ABC,
-):
+class IOResult(BaseContainer, SupportsKind2['IOResult', _ValueType_co, _ErrorType_co], ioresult.IOResultBased2[_ValueType_co, _ErrorType_co], ABC):
     """
     Explicit container for impure function results that might fail.
 
@@ -328,18 +267,12 @@ class IOResult(  # type: ignore[type-var]
     Do not rely on them! Use public functions and types instead.
 
     """
-
     __slots__ = ()
-
     _inner_value: Result[_ValueType_co, _ErrorType_co]
     __match_args__ = ('_inner_value',)
-
-    #: Typesafe equality comparison with other `IOResult` objects.
     equals = container_equality
 
-    def __init__(
-        self, inner_value: Result[_ValueType_co, _ErrorType_co]
-    ) -> None:
+    def __init__(self, inner_value: Result[_ValueType_co, _ErrorType_co]) -> None:
         """
         Private type constructor.
 
@@ -366,7 +299,7 @@ class IOResult(  # type: ignore[type-var]
     @property
     def trace(self) -> list[FrameInfo] | None:
         """Returns a stack trace when :func:`~IOFailure` was called."""
-        return self._inner_value.trace
+        pass
 
     def swap(self) -> 'IOResult[_ErrorType_co, _ValueType_co]':
         """
@@ -384,12 +317,9 @@ class IOResult(  # type: ignore[type-var]
           >>> assert IOFailure(1).swap() == IOSuccess(1)
 
         """
-        return self.from_result(self._inner_value.swap())
+        pass
 
-    def map(
-        self,
-        function: Callable[[_ValueType_co], _NewValueType],
-    ) -> 'IOResult[_NewValueType, _ErrorType_co]':
+    def map(self, function: Callable[[_ValueType_co], _NewValueType]) -> 'IOResult[_NewValueType, _ErrorType_co]':
         """
         Composes successful container with a pure function.
 
@@ -399,16 +329,9 @@ class IOResult(  # type: ignore[type-var]
           >>> assert IOSuccess(1).map(lambda num: num + 1) == IOSuccess(2)
 
         """
-        return self.from_result(self._inner_value.map(function))
+        pass
 
-    def apply(
-        self,
-        container: Kind2[
-            'IOResult',
-            Callable[[_ValueType_co], _NewValueType],
-            _ErrorType_co,
-        ],
-    ) -> 'IOResult[_NewValueType, _ErrorType_co]':
+    def apply(self, container: Kind2['IOResult', Callable[[_ValueType_co], _NewValueType], _ErrorType_co]) -> 'IOResult[_NewValueType, _ErrorType_co]':
         """
         Calls a wrapped function in a container on this container.
 
@@ -430,23 +353,9 @@ class IOResult(  # type: ignore[type-var]
           >>> assert IOFailure('a').apply(IOFailure('b')) == IOFailure('a')
 
         """
-        if isinstance(self, IOFailure):
-            return self
-        if isinstance(container, IOSuccess):
-            return self.from_result(
-                self._inner_value.map(
-                    container.unwrap()._inner_value,  # noqa: SLF001
-                ),
-            )
-        return container  # type: ignore
+        pass
 
-    def bind(
-        self,
-        function: Callable[
-            [_ValueType_co],
-            Kind2['IOResult', _NewValueType, _ErrorType_co],
-        ],
-    ) -> 'IOResult[_NewValueType, _ErrorType_co]':
+    def bind(self, function: Callable[[_ValueType_co], Kind2['IOResult', _NewValueType, _ErrorType_co]]) -> 'IOResult[_NewValueType, _ErrorType_co]':
         """
         Composes successful container with a function that returns a container.
 
@@ -463,17 +372,10 @@ class IOResult(  # type: ignore[type-var]
           >>> assert IOFailure('a').bind(bindable) == IOFailure('a')
 
         """
-
-    #: Alias for `bind_ioresult` method. Part of the `IOResultBasedN` interface.
+        pass
     bind_ioresult = bind
 
-    def bind_result(
-        self,
-        function: Callable[
-            [_ValueType_co],
-            Result[_NewValueType, _ErrorType_co],
-        ],
-    ) -> 'IOResult[_NewValueType, _ErrorType_co]':
+    def bind_result(self, function: Callable[[_ValueType_co], Result[_NewValueType, _ErrorType_co]]) -> 'IOResult[_NewValueType, _ErrorType_co]':
         """
         Composes successful container with a function that returns a container.
 
@@ -496,11 +398,9 @@ class IOResult(  # type: ignore[type-var]
           >>> assert IOFailure('a').bind_result(bindable) == IOFailure('a')
 
         """
+        pass
 
-    def bind_io(
-        self,
-        function: Callable[[_ValueType_co], IO[_NewValueType]],
-    ) -> 'IOResult[_NewValueType, _ErrorType_co]':
+    def bind_io(self, function: Callable[[_ValueType_co], IO[_NewValueType]]) -> 'IOResult[_NewValueType, _ErrorType_co]':
         """
         Composes successful container with a function that returns a container.
 
@@ -518,11 +418,9 @@ class IOResult(  # type: ignore[type-var]
           >>> assert IOFailure('a').bind_io(bindable) == IOFailure('a')
 
         """
+        pass
 
-    def alt(
-        self,
-        function: Callable[[_ErrorType_co], _NewErrorType],
-    ) -> 'IOResult[_ValueType_co, _NewErrorType]':
+    def alt(self, function: Callable[[_ErrorType_co], _NewErrorType]) -> 'IOResult[_ValueType_co, _NewErrorType]':
         """
         Composes failed container with a pure function to modify failure.
 
@@ -532,15 +430,9 @@ class IOResult(  # type: ignore[type-var]
           >>> assert IOFailure(1).alt(float) == IOFailure(1.0)
 
         """
-        return self.from_result(self._inner_value.alt(function))
+        pass
 
-    def lash(
-        self,
-        function: Callable[
-            [_ErrorType_co],
-            Kind2['IOResult', _ValueType_co, _NewErrorType],
-        ],
-    ) -> 'IOResult[_ValueType_co, _NewErrorType]':
+    def lash(self, function: Callable[[_ErrorType_co], Kind2['IOResult', _ValueType_co, _NewErrorType]]) -> 'IOResult[_ValueType_co, _NewErrorType]':
         """
         Composes failed container with a function that returns a container.
 
@@ -557,11 +449,9 @@ class IOResult(  # type: ignore[type-var]
           >>> assert IOSuccess('a').lash(lashable) == IOSuccess('a')
 
         """
+        pass
 
-    def value_or(
-        self,
-        default_value: _NewValueType,
-    ) -> IO[_ValueType_co | _NewValueType]:
+    def value_or(self, default_value: _NewValueType) -> IO[_ValueType_co | _NewValueType]:
         """
         Get value from successful container or default value from failed one.
 
@@ -572,7 +462,7 @@ class IOResult(  # type: ignore[type-var]
           >>> assert IOFailure(1).value_or(None) == IO(None)
 
         """
-        return IO(self._inner_value.value_or(default_value))
+        pass
 
     def unwrap(self) -> IO[_ValueType_co]:
         """
@@ -590,7 +480,7 @@ class IOResult(  # type: ignore[type-var]
           returns.primitives.exceptions.UnwrapFailedError
 
         """
-        return IO(self._inner_value.unwrap())
+        pass
 
     def failure(self) -> IO[_ErrorType_co]:
         """
@@ -608,15 +498,9 @@ class IOResult(  # type: ignore[type-var]
           returns.primitives.exceptions.UnwrapFailedError
 
         """
-        return IO(self._inner_value.failure())
+        pass
 
-    def compose_result(
-        self,
-        function: Callable[
-            [Result[_ValueType_co, _ErrorType_co]],
-            Kind2['IOResult', _NewValueType, _ErrorType_co],
-        ],
-    ) -> 'IOResult[_NewValueType, _ErrorType_co]':
+    def compose_result(self, function: Callable[[Result[_ValueType_co, _ErrorType_co]], Kind2['IOResult', _NewValueType, _ErrorType_co]]) -> 'IOResult[_NewValueType, _ErrorType_co]':
         """
         Composes inner ``Result`` with ``IOResult`` returning function.
 
@@ -636,18 +520,14 @@ class IOResult(  # type: ignore[type-var]
           >>> assert IOFailure(-1).compose_result(count) == IOFailure(1)
 
         """
-        return dekind(function(self._inner_value))
+        pass
 
     def __iter__(self) -> Iterator[_ValueType_co]:
         """API for :ref:`do-notation`."""
-        # We also unwrap `IO` here.
-        yield self.unwrap()._inner_value  # noqa: SLF001
+        yield self.unwrap()._inner_value
 
     @classmethod
-    def do(
-        cls,
-        expr: Generator[_NewValueType, None, None],
-    ) -> 'IOResult[_NewValueType, _NewErrorType]':
+    def do(cls, expr: Generator[_NewValueType, None, None]) -> 'IOResult[_NewValueType, _NewErrorType]':
         """
         Allows working with unwrapped values of containers in a safe way.
 
@@ -671,16 +551,10 @@ class IOResult(  # type: ignore[type-var]
         This feature requires our :ref:`mypy plugin <mypy-plugins>`.
 
         """
-        try:
-            return IOResult.from_value(next(expr))
-        except UnwrapFailedError as exc:
-            return IOResult.from_result(exc.halted_container)  # type: ignore
+        pass
 
     @classmethod
-    def from_typecast(
-        cls,
-        inner_value: IO[Result[_NewValueType, _NewErrorType]],
-    ) -> 'IOResult[_NewValueType, _NewErrorType]':
+    def from_typecast(cls, inner_value: IO[Result[_NewValueType, _NewErrorType]]) -> 'IOResult[_NewValueType, _NewErrorType]':
         """
         Converts ``IO[Result[_ValueType_co, _ErrorType_co]]`` to ``IOResult``.
 
@@ -697,13 +571,10 @@ class IOResult(  # type: ignore[type-var]
 
         Can be reverted via :meth:`returns.io.IO.from_ioresult` method.
         """
-        return cls.from_result(inner_value._inner_value)  # noqa: SLF001
+        pass
 
     @classmethod
-    def from_failed_io(
-        cls,
-        inner_value: IO[_NewErrorType],
-    ) -> 'IOResult[Any, _NewErrorType]':
+    def from_failed_io(cls, inner_value: IO[_NewErrorType]) -> 'IOResult[Any, _NewErrorType]':
         """
         Creates new ``IOResult`` from "failed" ``IO`` container.
 
@@ -714,13 +585,10 @@ class IOResult(  # type: ignore[type-var]
           >>> assert IOResult.from_failed_io(container) == IOFailure(1)
 
         """
-        return IOFailure(inner_value._inner_value)  # noqa: SLF001
+        pass
 
     @classmethod
-    def from_io(
-        cls,
-        inner_value: IO[_NewValueType],
-    ) -> 'IOResult[_NewValueType, Any]':
+    def from_io(cls, inner_value: IO[_NewValueType]) -> 'IOResult[_NewValueType, Any]':
         """
         Creates new ``IOResult`` from "successful" ``IO`` container.
 
@@ -731,13 +599,10 @@ class IOResult(  # type: ignore[type-var]
           >>> assert IOResult.from_io(container) == IOSuccess(1)
 
         """
-        return IOSuccess(inner_value._inner_value)  # noqa: SLF001
+        pass
 
     @classmethod
-    def from_result(
-        cls,
-        inner_value: Result[_NewValueType, _NewErrorType],
-    ) -> 'IOResult[_NewValueType, _NewErrorType]':
+    def from_result(cls, inner_value: Result[_NewValueType, _NewErrorType]) -> 'IOResult[_NewValueType, _NewErrorType]':
         """
         Creates ``IOResult`` from ``Result`` value.
 
@@ -750,15 +615,10 @@ class IOResult(  # type: ignore[type-var]
           >>> assert IOResult.from_result(Failure(2)) == IOFailure(2)
 
         """
-        if isinstance(inner_value, Success):
-            return IOSuccess(inner_value._inner_value)  # noqa: SLF001
-        return IOFailure(inner_value._inner_value)  # type: ignore[arg-type]  # noqa: SLF001
+        pass
 
     @classmethod
-    def from_ioresult(
-        cls,
-        inner_value: 'IOResult[_NewValueType, _NewErrorType]',
-    ) -> 'IOResult[_NewValueType, _NewErrorType]':
+    def from_ioresult(cls, inner_value: 'IOResult[_NewValueType, _NewErrorType]') -> 'IOResult[_NewValueType, _NewErrorType]':
         """
         Creates ``IOResult`` from existing ``IOResult`` value.
 
@@ -770,13 +630,10 @@ class IOResult(  # type: ignore[type-var]
           >>> assert IOResult.from_ioresult(IOFailure(2)) == IOFailure(2)
 
         """
-        return inner_value
+        pass
 
     @classmethod
-    def from_value(
-        cls,
-        inner_value: _NewValueType,
-    ) -> 'IOResult[_NewValueType, Any]':
+    def from_value(cls, inner_value: _NewValueType) -> 'IOResult[_NewValueType, Any]':
         """
         One more value to create success unit values.
 
@@ -791,13 +648,10 @@ class IOResult(  # type: ignore[type-var]
         choose the most convenient for you.
 
         """
-        return IOSuccess(inner_value)
+        pass
 
     @classmethod
-    def from_failure(
-        cls,
-        inner_value: _NewErrorType,
-    ) -> 'IOResult[Any, _NewErrorType]':
+    def from_failure(cls, inner_value: _NewErrorType) -> 'IOResult[Any, _NewErrorType]':
         """
         One more value to create failure unit values.
 
@@ -812,116 +666,75 @@ class IOResult(  # type: ignore[type-var]
         choose the most convenient for you.
 
         """
-        return IOFailure(inner_value)
-
+        pass
 
 @final
 class IOFailure(IOResult[Any, _ErrorType_co]):
     """``IOFailure`` representation."""
-
     __slots__ = ()
-
     _inner_value: Result[Any, _ErrorType_co]
 
     def __init__(self, inner_value: _ErrorType_co) -> None:
         """IOFailure constructor."""
         super().__init__(Failure(inner_value))
-
-    if not TYPE_CHECKING:  # noqa: WPS604  # pragma: no branch
+    if not TYPE_CHECKING:
 
         def bind(self, function):
             """Does nothing for ``IOFailure``."""
-            return self
-
-        #: Alias for `bind_ioresult` method. Part of the `IOResultBasedN` interface.  # noqa: E501
+            pass
         bind_ioresult = bind
 
         def bind_result(self, function):
             """Does nothing for ``IOFailure``."""
-            return self
+            pass
 
         def bind_io(self, function):
             """Does nothing for ``IOFailure``."""
-            return self
+            pass
 
         def lash(self, function):
-            """Composes this container with a function returning ``IOResult``."""  # noqa: E501
-            return function(self._inner_value.failure())
-
+            """Composes this container with a function returning ``IOResult``."""
+            pass
 
 @final
 class IOSuccess(IOResult[_ValueType_co, Any]):
     """``IOSuccess`` representation."""
-
     __slots__ = ()
-
     _inner_value: Result[_ValueType_co, Any]
 
     def __init__(self, inner_value: _ValueType_co) -> None:
         """IOSuccess constructor."""
         super().__init__(Success(inner_value))
-
-    if not TYPE_CHECKING:  # noqa: WPS604  # pragma: no branch
+    if not TYPE_CHECKING:
 
         def bind(self, function):
-            """Composes this container with a function returning ``IOResult``."""  # noqa: E501
-            return function(self._inner_value.unwrap())
-
-        #: Alias for `bind_ioresult` method. Part of the `IOResultBasedN` interface.  # noqa: E501
+            """Composes this container with a function returning ``IOResult``."""
+            pass
         bind_ioresult = bind
 
         def bind_result(self, function):
             """Binds ``Result`` returning function to current container."""
-            return self.from_result(function(self._inner_value.unwrap()))
+            pass
 
         def bind_io(self, function):
             """Binds ``IO`` returning function to current container."""
-            return self.from_io(function(self._inner_value.unwrap()))
+            pass
 
         def lash(self, function):
             """Does nothing for ``IOSuccess``."""
-            return self
-
-
-# Aliases:
-
-
-#: Alias for ``IOResult[_ValueType_co, Exception]``.
+            pass
 IOResultE: TypeAlias = IOResult[_ValueType_co, Exception]
-
-
-# impure_safe decorator:
-
 _ExceptionType = TypeVar('_ExceptionType', bound=Exception)
 
+@overload
+def impure_safe(function: Callable[_FuncParams, _NewValueType], /) -> Callable[_FuncParams, IOResultE[_NewValueType]]:
+    pass
 
 @overload
-def impure_safe(
-    function: Callable[_FuncParams, _NewValueType],
-    /,
-) -> Callable[_FuncParams, IOResultE[_NewValueType]]: ...
+def impure_safe(exceptions: tuple[type[_ExceptionType], ...]) -> Callable[[Callable[_FuncParams, _NewValueType]], Callable[_FuncParams, IOResult[_NewValueType, _ExceptionType]]]:
+    pass
 
-
-@overload
-def impure_safe(
-    exceptions: tuple[type[_ExceptionType], ...],
-) -> Callable[
-    [Callable[_FuncParams, _NewValueType]],
-    Callable[_FuncParams, IOResult[_NewValueType, _ExceptionType]],
-]: ...
-
-
-def impure_safe(  # noqa: WPS234
-    exceptions: (
-        Callable[_FuncParams, _NewValueType] | tuple[type[_ExceptionType], ...]
-    ),
-) -> (
-    Callable[_FuncParams, IOResultE[_NewValueType]]
-    | Callable[
-        [Callable[_FuncParams, _NewValueType]],
-        Callable[_FuncParams, IOResult[_NewValueType, _ExceptionType]],
-    ]
-):
+def impure_safe(exceptions: Callable[_FuncParams, _NewValueType] | tuple[type[_ExceptionType], ...]) -> Callable[_FuncParams, IOResultE[_NewValueType]] | Callable[[Callable[_FuncParams, _NewValueType]], Callable[_FuncParams, IOResult[_NewValueType, _ExceptionType]]]:
     """
     Decorator to mark function that it returns :class:`~IOResult` container.
 
@@ -963,26 +776,4 @@ def impure_safe(  # noqa: WPS234
     Similar to :func:`returns.future.future_safe`
     and :func:`returns.result.safe` decorators.
     """
-
-    def factory(
-        inner_function: Callable[_FuncParams, _NewValueType],
-        inner_exceptions: tuple[type[_ExceptionType], ...],
-    ) -> Callable[_FuncParams, IOResult[_NewValueType, _ExceptionType]]:
-        @wraps(inner_function)
-        def decorator(
-            *args: _FuncParams.args,
-            **kwargs: _FuncParams.kwargs,
-        ) -> IOResult[_NewValueType, _ExceptionType]:
-            try:
-                return IOSuccess(inner_function(*args, **kwargs))
-            except inner_exceptions as exc:
-                return IOFailure(exc)
-
-        return decorator
-
-    if isinstance(exceptions, tuple):
-        return lambda function: factory(function, exceptions)
-    return factory(
-        exceptions,
-        (Exception,),  # type: ignore[arg-type]
-    )
+    pass

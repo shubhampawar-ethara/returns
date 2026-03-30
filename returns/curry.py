@@ -3,15 +3,9 @@ from functools import partial as _partial
 from functools import wraps
 from inspect import BoundArguments, Signature
 from typing import Any, TypeAlias, TypeVar
-
 _ReturnType = TypeVar('_ReturnType')
 
-
-def partial(
-    func: Callable[..., _ReturnType],
-    *args: Any,
-    **kwargs: Any,
-) -> Callable[..., _ReturnType]:
+def partial(func: Callable[..., _ReturnType], *args: Any, **kwargs: Any) -> Callable[..., _ReturnType]:
     """
     Typed partial application.
 
@@ -35,8 +29,7 @@ def partial(
         - https://docs.python.org/3/library/functools.html#functools.partial
 
     """
-    return _partial(func, *args, **kwargs)
-
+    pass
 
 def curry(function: Callable[..., _ReturnType]) -> Callable[..., _ReturnType]:
     """
@@ -116,52 +109,19 @@ def curry(function: Callable[..., _ReturnType]) -> Callable[..., _ReturnType]:
     - https://stackoverflow.com/questions/218025/
 
     """
-    argspec = Signature.from_callable(function).bind_partial()
+    pass
 
-    def decorator(*args, **kwargs):
-        return _eager_curry(function, argspec, args, kwargs)
-
-    return wraps(function)(decorator)
-
-
-def _eager_curry(
-    function: Callable[..., _ReturnType],
-    argspec,
-    args: tuple,
-    kwargs: dict,
-) -> _ReturnType | Callable[..., _ReturnType]:
+def _eager_curry(function: Callable[..., _ReturnType], argspec, args: tuple, kwargs: dict) -> _ReturnType | Callable[..., _ReturnType]:
     """
     Internal ``curry`` implementation.
 
     The interesting part about it is that it return the result
     or a new callable that will return a result at some point.
     """
-    intermediate, full_args = _intermediate_argspec(argspec, args, kwargs)
-    if full_args is not None:
-        return function(*full_args[0], **full_args[1])
+    pass
+_ArgSpec: TypeAlias = tuple[None, tuple[tuple, dict]] | tuple[BoundArguments, None]
 
-    # We use closures to avoid names conflict between
-    # the function args and args of the curry implementation.
-    def decorator(*inner_args, **inner_kwargs):
-        return _eager_curry(function, intermediate, inner_args, inner_kwargs)
-
-    return wraps(function)(decorator)
-
-
-_ArgSpec: TypeAlias = (
-    # Case when all arguments are bound and function can be called:
-    tuple[None, tuple[tuple, dict]]
-    |
-    # Case when there are still unbound arguments:
-    tuple[BoundArguments, None]
-)
-
-
-def _intermediate_argspec(
-    argspec: BoundArguments,
-    args: tuple,
-    kwargs: dict,
-) -> _ArgSpec:
+def _intermediate_argspec(argspec: BoundArguments, args: tuple, kwargs: dict) -> _ArgSpec:
     """
     That's where ``curry`` magic happens.
 
@@ -174,17 +134,4 @@ def _intermediate_argspec(
 
     This function is slow. Any optimization ideas are welcome!
     """
-    full_args = argspec.args + args
-    full_kwargs = {**argspec.kwargs, **kwargs}
-
-    try:
-        argspec.signature.bind(*full_args, **full_kwargs)
-    except TypeError:
-        # Another option is to copy-paste and patch `getcallargs` func
-        # but in this case we get responsibility to maintain it over
-        # python releases.
-        # This place is also responsible for raising ``TypeError`` for cases:
-        # 1. When incorrect argument is provided
-        # 2. When too many arguments are provided
-        return argspec.signature.bind_partial(*full_args, **full_kwargs), None
-    return None, (full_args, full_kwargs)
+    pass

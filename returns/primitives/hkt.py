@@ -1,26 +1,14 @@
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, Generic, Protocol, TypeVar
-
 from typing_extensions import Never, TypeVarTuple, Unpack
-
 _InstanceType_co = TypeVar('_InstanceType_co', covariant=True)
 _TypeArgType1_co = TypeVar('_TypeArgType1_co', covariant=True)
 _TypeArgType2_co = TypeVar('_TypeArgType2_co', covariant=True)
 _TypeArgType3_co = TypeVar('_TypeArgType3_co', covariant=True)
-
-_FunctionDefType_co = TypeVar(
-    '_FunctionDefType_co',
-    bound=Callable,
-    covariant=True,  # This is a must! Otherwise it would not work.
-)
-_FunctionType = TypeVar(
-    '_FunctionType',
-    bound=Callable,
-)
-
+_FunctionDefType_co = TypeVar('_FunctionDefType_co', bound=Callable, covariant=True)
+_FunctionType = TypeVar('_FunctionType', bound=Callable)
 _UpdatedType = TypeVar('_UpdatedType')
 _TypeVars = TypeVarTuple('_TypeVars')
-
 
 class KindN(Generic[_InstanceType_co, Unpack[_TypeVars]]):
     """
@@ -83,10 +71,8 @@ class KindN(Generic[_InstanceType_co, Unpack[_TypeVars]]):
         - https://github.com/pelotom/hkts
 
     """
-
     __slots__ = ()
-
-    if TYPE_CHECKING:  # noqa: WPS604 # pragma: no cover
+    if TYPE_CHECKING:
 
         def __getattr__(self, attrname: str):
             """
@@ -95,19 +81,9 @@ class KindN(Generic[_InstanceType_co, Unpack[_TypeVars]]):
             It is never called in real-life, because ``KindN`` is abstract.
             It only exists during the type-checking phase.
             """
-
-
-#: Type alias for kinds with one type argument.
 Kind1 = KindN[_InstanceType_co, _TypeArgType1_co, Any, Any]
-
-#: Type alias for kinds with two type arguments.
 Kind2 = KindN[_InstanceType_co, _TypeArgType1_co, _TypeArgType2_co, Any]
-
-#: Type alias for kinds with three type arguments.
-Kind3 = KindN[
-    _InstanceType_co, _TypeArgType1_co, _TypeArgType2_co, _TypeArgType3_co
-]
-
+Kind3 = KindN[_InstanceType_co, _TypeArgType1_co, _TypeArgType2_co, _TypeArgType3_co]
 
 class SupportsKindN(KindN[_InstanceType_co, Unpack[_TypeVars]]):
     """
@@ -123,42 +99,13 @@ class SupportsKindN(KindN[_InstanceType_co, Unpack[_TypeVars]]):
 
     Needless to say, that ``__getattr__`` during runtime - never exists at all.
     """
-
     __slots__ = ()
+    __getattr__: None
+SupportsKind1 = SupportsKindN[_InstanceType_co, _TypeArgType1_co, Never, Never]
+SupportsKind2 = SupportsKindN[_InstanceType_co, _TypeArgType1_co, _TypeArgType2_co, Never]
+SupportsKind3 = SupportsKindN[_InstanceType_co, _TypeArgType1_co, _TypeArgType2_co, _TypeArgType3_co]
 
-    __getattr__: None  # type: ignore
-
-
-#: Type alias used for inheritance with one type argument.
-SupportsKind1 = SupportsKindN[
-    _InstanceType_co,
-    _TypeArgType1_co,
-    Never,
-    Never,
-]
-
-#: Type alias used for inheritance with two type arguments.
-SupportsKind2 = SupportsKindN[
-    _InstanceType_co,
-    _TypeArgType1_co,
-    _TypeArgType2_co,
-    Never,
-]
-
-#: Type alias used for inheritance with three type arguments.
-SupportsKind3 = SupportsKindN[
-    _InstanceType_co,
-    _TypeArgType1_co,
-    _TypeArgType2_co,
-    _TypeArgType3_co,
-]
-
-
-def dekind(
-    kind: KindN[
-        _InstanceType_co, _TypeArgType1_co, _TypeArgType2_co, _TypeArgType3_co
-    ],
-) -> _InstanceType_co:
+def dekind(kind: KindN[_InstanceType_co, _TypeArgType1_co, _TypeArgType2_co, _TypeArgType3_co]) -> _InstanceType_co:
     """
     Turns ``Kind1[IO, int]`` type into real ``IO[int]`` type.
 
@@ -183,41 +130,20 @@ def dekind(
     However, please, do not use this function
     unless you know exactly what you are doing and why do you need it.
     """
-    return kind  # type: ignore
+    pass
 
-
-# Utils to define kinded functions
-# ================================
-
-
-# TODO: in the future we would be able to write a custom plugin
-# with `transform_kind(T) -> T'` support.
-# It would visit all the possible `KindN[]` types in any type and run `dekind`
-# on them, so this will be how it works:
-# in:  => Callable[[KindN[IO[Any], int]], KindN[IO[Any], str]]
-# out: => Callable[[IO[int]], IO[str]]
-# This will allow to have better support for callable protocols and similar.
-# Blocked by: https://github.com/python/mypy/issues/9001
-class Kinded(Protocol[_FunctionDefType_co]):  # type: ignore
+class Kinded(Protocol[_FunctionDefType_co]):
     """
     Protocol that tracks kinded functions calls.
 
     We use a custom ``mypy`` plugin to make sure types are correct.
     Otherwise, it is currently impossible to properly type this.
     """
-
     __slots__ = ()
-
-    #: Used to translate `KindN` into real types.
     __call__: _FunctionDefType_co
 
-    def __get__(
-        self,
-        instance: _UpdatedType,
-        type_,
-    ) -> Callable[..., _UpdatedType]:
+    def __get__(self, instance: _UpdatedType, type_) -> Callable[..., _UpdatedType]:
         """Used to decorate and properly analyze method calls."""
-
 
 def kinded(function: _FunctionType) -> Kinded[_FunctionType]:
     """
@@ -274,4 +200,4 @@ def kinded(function: _FunctionType) -> Kinded[_FunctionType]:
 
     You must use this decorator for your own kinded functions as well.
     """
-    return function  # type: ignore
+    pass

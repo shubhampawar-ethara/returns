@@ -1,15 +1,11 @@
 from collections.abc import Callable
 from functools import wraps
 from typing import Any, TypeVar
-
 from typing_extensions import Never, ParamSpec
-
 _FirstType = TypeVar('_FirstType')
 _SecondType = TypeVar('_SecondType')
 _ThirdType = TypeVar('_ThirdType')
-
 _FuncParams = ParamSpec('_FuncParams')
-
 
 def identity(instance: _FirstType) -> _FirstType:
     """
@@ -28,13 +24,9 @@ def identity(instance: _FirstType) -> _FirstType:
         - https://stackoverflow.com/a/21506571/4842742
 
     """
-    return instance
+    pass
 
-
-def compose(
-    first: Callable[[_FirstType], _SecondType],
-    second: Callable[[_SecondType], _ThirdType],
-) -> Callable[[_FirstType], _ThirdType]:
+def compose(first: Callable[[_FirstType], _SecondType], second: Callable[[_SecondType], _ThirdType]) -> Callable[[_FirstType], _ThirdType]:
     """
     Allows function composition.
 
@@ -48,12 +40,9 @@ def compose(
     We can only compose functions with one argument and one return.
     Type checked.
     """
-    return lambda argument: second(first(argument))
+    pass
 
-
-def tap(
-    function: Callable[[_FirstType], Any],
-) -> Callable[[_FirstType], _FirstType]:
+def tap(function: Callable[[_FirstType], Any]) -> Callable[[_FirstType], _FirstType]:
     """
     Allows to apply some function and return an argument, instead of a result.
 
@@ -70,17 +59,9 @@ def tap(
         - https://github.com/dry-python/returns/issues/145
 
     """
+    pass
 
-    def decorator(argument_to_return: _FirstType) -> _FirstType:
-        function(argument_to_return)
-        return argument_to_return
-
-    return decorator
-
-
-def untap(
-    function: Callable[[_FirstType], Any],
-) -> Callable[[_FirstType], None]:
+def untap(function: Callable[[_FirstType], Any]) -> Callable[[_FirstType], None]:
     """
     Allows to apply some function and always return ``None`` as a result.
 
@@ -103,12 +84,7 @@ def untap(
         - https://github.com/dry-python/returns/issues/145
 
     """
-
-    def decorator(argument_to_return: _FirstType) -> None:
-        function(argument_to_return)
-
-    return decorator
-
+    pass
 
 def raise_exception(exception: Exception) -> Never:
     """
@@ -133,8 +109,7 @@ def raise_exception(exception: Exception) -> Never:
         - https://github.com/dry-python/returns/issues/56
 
     """
-    raise exception
-
+    pass
 
 def not_(function: Callable[_FuncParams, bool]) -> Callable[_FuncParams, bool]:
     """
@@ -151,12 +126,4 @@ def not_(function: Callable[_FuncParams, bool]) -> Callable[_FuncParams, bool]:
       >>> assert not_(is_successful)(Failure(1)) is True
 
     """
-
-    @wraps(function)
-    def decorator(
-        *args: _FuncParams.args,
-        **kwargs: _FuncParams.kwargs,
-    ) -> bool:
-        return not function(*args, **kwargs)
-
-    return decorator
+    pass

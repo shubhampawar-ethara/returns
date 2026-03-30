@@ -3,30 +3,19 @@ from collections.abc import Callable, Generator, Iterator
 from functools import wraps
 from inspect import FrameInfo
 from typing import TYPE_CHECKING, Any, TypeAlias, TypeVar, final, overload
-
 from typing_extensions import Never, ParamSpec
-
 from returns.interfaces.specific import result
 from returns.primitives.container import BaseContainer, container_equality
 from returns.primitives.exceptions import UnwrapFailedError
 from returns.primitives.hkt import Kind2, SupportsKind2
-
-# Definitions:
 _ValueType_co = TypeVar('_ValueType_co', covariant=True)
 _NewValueType = TypeVar('_NewValueType')
 _ErrorType_co = TypeVar('_ErrorType_co', covariant=True)
 _NewErrorType = TypeVar('_NewErrorType')
-
 _FirstType = TypeVar('_FirstType')
 _FuncParams = ParamSpec('_FuncParams')
 
-
-class Result(  # type: ignore[type-var]
-    BaseContainer,
-    SupportsKind2['Result', _ValueType_co, _ErrorType_co],
-    result.ResultBased2[_ValueType_co, _ErrorType_co],
-    ABC,
-):
+class Result(BaseContainer, SupportsKind2['Result', _ValueType_co, _ErrorType_co], result.ResultBased2[_ValueType_co, _ErrorType_co], ABC):
     """
     Base class for :class:`~Failure` and :class:`~Success`.
 
@@ -38,20 +27,16 @@ class Result(  # type: ignore[type-var]
         - https://hackernoon.com/the-throw-keyword-was-a-mistake-l9e532di
 
     """
-
     __slots__ = ('_trace',)
     __match_args__ = ('_inner_value',)
-
     _inner_value: _ValueType_co | _ErrorType_co
     _trace: list[FrameInfo] | None
-
-    #: Typesafe equality comparison with other `Result` objects.
     equals = container_equality
 
     @property
     def trace(self) -> list[FrameInfo] | None:
         """Returns a list with stack trace when :func:`~Failure` was called."""
-        return self._trace
+        pass
 
     def swap(self) -> 'Result[_ErrorType_co, _ValueType_co]':
         """
@@ -69,11 +54,9 @@ class Result(  # type: ignore[type-var]
           >>> assert Failure(1).swap() == Success(1)
 
         """
+        pass
 
-    def map(
-        self,
-        function: Callable[[_ValueType_co], _NewValueType],
-    ) -> 'Result[_NewValueType, _ErrorType_co]':
+    def map(self, function: Callable[[_ValueType_co], _NewValueType]) -> 'Result[_NewValueType, _ErrorType_co]':
         """
         Composes successful container with a pure function.
 
@@ -88,15 +71,9 @@ class Result(  # type: ignore[type-var]
           >>> assert Failure('a').map(mappable) == Failure('a')
 
         """
+        pass
 
-    def apply(
-        self,
-        container: Kind2[
-            'Result',
-            Callable[[_ValueType_co], _NewValueType],
-            _ErrorType_co,
-        ],
-    ) -> 'Result[_NewValueType, _ErrorType_co]':
+    def apply(self, container: Kind2['Result', Callable[[_ValueType_co], _NewValueType], _ErrorType_co]) -> 'Result[_NewValueType, _ErrorType_co]':
         """
         Calls a wrapped function in a container on this container.
 
@@ -114,14 +91,9 @@ class Result(  # type: ignore[type-var]
           >>> assert Failure(1).apply(Failure(2)) == Failure(1)
 
         """
+        pass
 
-    def bind(
-        self,
-        function: Callable[
-            [_ValueType_co],
-            Kind2['Result', _NewValueType, _ErrorType_co],
-        ],
-    ) -> 'Result[_NewValueType, _ErrorType_co]':
+    def bind(self, function: Callable[[_ValueType_co], Kind2['Result', _NewValueType, _ErrorType_co]]) -> 'Result[_NewValueType, _ErrorType_co]':
         """
         Composes successful container with a function that returns a container.
 
@@ -139,14 +111,10 @@ class Result(  # type: ignore[type-var]
           >>> assert Failure('a').bind(bindable) == Failure('a')
 
         """
-
-    #: Alias for `bind_result` method, it is the same as `bind` here.
+        pass
     bind_result = bind
 
-    def alt(
-        self,
-        function: Callable[[_ErrorType_co], _NewErrorType],
-    ) -> 'Result[_ValueType_co, _NewErrorType]':
+    def alt(self, function: Callable[[_ErrorType_co], _NewErrorType]) -> 'Result[_ValueType_co, _NewErrorType]':
         """
         Composes failed container with a pure function to modify failure.
 
@@ -161,14 +129,9 @@ class Result(  # type: ignore[type-var]
           >>> assert Failure('a').alt(altable) == Failure('ab')
 
         """
+        pass
 
-    def lash(
-        self,
-        function: Callable[
-            [_ErrorType_co],
-            Kind2['Result', _ValueType_co, _NewErrorType],
-        ],
-    ) -> 'Result[_ValueType_co, _NewErrorType]':
+    def lash(self, function: Callable[[_ErrorType_co], Kind2['Result', _ValueType_co, _NewErrorType]]) -> 'Result[_ValueType_co, _NewErrorType]':
         """
         Composes failed container with a function that returns a container.
 
@@ -186,16 +149,14 @@ class Result(  # type: ignore[type-var]
           >>> assert Failure('aa').lash(lashable) == Success('aab')
 
         """
+        pass
 
     def __iter__(self) -> Iterator[_ValueType_co]:
         """API for :ref:`do-notation`."""
         yield self.unwrap()
 
     @classmethod
-    def do(
-        cls,
-        expr: Generator[_NewValueType, None, None],
-    ) -> 'Result[_NewValueType, _NewErrorType]':
+    def do(cls, expr: Generator[_NewValueType, None, None]) -> 'Result[_NewValueType, _NewErrorType]':
         """
         Allows working with unwrapped values of containers in a safe way.
 
@@ -219,15 +180,9 @@ class Result(  # type: ignore[type-var]
         This feature requires our :ref:`mypy plugin <mypy-plugins>`.
 
         """
-        try:
-            return Result.from_value(next(expr))
-        except UnwrapFailedError as exc:
-            return exc.halted_container  # type: ignore
+        pass
 
-    def value_or(
-        self,
-        default_value: _NewValueType,
-    ) -> _ValueType_co | _NewValueType:
+    def value_or(self, default_value: _NewValueType) -> _ValueType_co | _NewValueType:
         """
         Get value or default value.
 
@@ -238,6 +193,7 @@ class Result(  # type: ignore[type-var]
           >>> assert Failure(1).value_or(2) == 2
 
         """
+        pass
 
     def unwrap(self) -> _ValueType_co:
         """
@@ -255,6 +211,7 @@ class Result(  # type: ignore[type-var]
           returns.primitives.exceptions.UnwrapFailedError
 
         """
+        pass
 
     def failure(self) -> _ErrorType_co:
         """
@@ -272,12 +229,10 @@ class Result(  # type: ignore[type-var]
           returns.primitives.exceptions.UnwrapFailedError
 
         """
+        pass
 
     @classmethod
-    def from_value(
-        cls,
-        inner_value: _NewValueType,
-    ) -> 'Result[_NewValueType, Any]':
+    def from_value(cls, inner_value: _NewValueType) -> 'Result[_NewValueType, Any]':
         """
         One more value to create success unit values.
 
@@ -292,13 +247,10 @@ class Result(  # type: ignore[type-var]
         choose the most convenient for you.
 
         """
-        return Success(inner_value)
+        pass
 
     @classmethod
-    def from_failure(
-        cls,
-        inner_value: _NewErrorType,
-    ) -> 'Result[Any, _NewErrorType]':
+    def from_failure(cls, inner_value: _NewErrorType) -> 'Result[Any, _NewErrorType]':
         """
         One more value to create failure unit values.
 
@@ -313,13 +265,10 @@ class Result(  # type: ignore[type-var]
         choose the most convenient for you.
 
         """
-        return Failure(inner_value)
+        pass
 
     @classmethod
-    def from_result(
-        cls,
-        inner_value: 'Result[_NewValueType, _NewErrorType]',
-    ) -> 'Result[_NewValueType, _NewErrorType]':
+    def from_result(cls, inner_value: 'Result[_NewValueType, _NewErrorType]') -> 'Result[_NewValueType, _NewErrorType]':
         """
         Creates a new ``Result`` instance from existing ``Result`` instance.
 
@@ -332,72 +281,64 @@ class Result(  # type: ignore[type-var]
         This is a part of
         :class:`returns.interfaces.specific.result.ResultBasedN` interface.
         """
-        return inner_value
+        pass
 
-
-@final  # noqa: WPS338
-class Failure(Result[Any, _ErrorType_co]):  # noqa: WPS338
+@final
+class Failure(Result[Any, _ErrorType_co]):
     """
     Represents a calculation which has failed.
 
     It should contain an error code or message.
     """
-
     __slots__ = ()
-
     _inner_value: _ErrorType_co
 
     def __init__(self, inner_value: _ErrorType_co) -> None:
         """Failure constructor."""
         super().__init__(inner_value)
         object.__setattr__(self, '_trace', self._get_trace())
-
-    if not TYPE_CHECKING:  # noqa: WPS604  # pragma: no branch
+    if not TYPE_CHECKING:
 
         def alt(self, function):
-            """Composes failed container with a pure function to modify failure."""  # noqa: E501
-            return Failure(function(self._inner_value))
+            """Composes failed container with a pure function to modify failure."""
+            pass
 
         def map(self, function):
             """Does nothing for ``Failure``."""
-            return self
+            pass
 
         def bind(self, function):
             """Does nothing for ``Failure``."""
-            return self
-
-        #: Alias for `bind` method. Part of the `ResultBasedN` interface.
+            pass
         bind_result = bind
 
         def lash(self, function):
             """Composes this container with a function returning container."""
-            return function(self._inner_value)
+            pass
 
         def apply(self, container):
             """Does nothing for ``Failure``."""
-            return self
+            pass
 
         def value_or(self, default_value):
             """Returns default value for failed container."""
-            return default_value
+            pass
 
     def swap(self):
         """Failures swap to :class:`Success`."""
-        return Success(self._inner_value)
+        pass
 
     def unwrap(self) -> Never:
         """Raises an exception, since it does not have a value inside."""
-        if isinstance(self._inner_value, Exception):
-            raise UnwrapFailedError(self) from self._inner_value
-        raise UnwrapFailedError(self)
+        pass
 
     def failure(self) -> _ErrorType_co:
         """Returns failed value."""
-        return self._inner_value
+        pass
 
     def _get_trace(self) -> list[FrameInfo] | None:
         """Method that will be monkey patched when trace is active."""
-
+        pass
 
 @final
 class Success(Result[_ValueType_co, Any]):
@@ -406,97 +347,62 @@ class Success(Result[_ValueType_co, Any]):
 
     Contains the computation value.
     """
-
     __slots__ = ()
-
     _inner_value: _ValueType_co
 
     def __init__(self, inner_value: _ValueType_co) -> None:
         """Success constructor."""
         super().__init__(inner_value)
-
-    if not TYPE_CHECKING:  # noqa: WPS604  # pragma: no branch
+    if not TYPE_CHECKING:
 
         def alt(self, function):
             """Does nothing for ``Success``."""
-            return self
+            pass
 
         def map(self, function):
             """Composes current container with a pure function."""
-            return Success(function(self._inner_value))
+            pass
 
         def bind(self, function):
             """Binds current container to a function that returns container."""
-            return function(self._inner_value)
-
-        #: Alias for `bind` method. Part of the `ResultBasedN` interface.
+            pass
         bind_result = bind
 
         def lash(self, function):
             """Does nothing for ``Success``."""
-            return self
+            pass
 
         def apply(self, container):
             """Calls a wrapped function in a container on this container."""
-            if isinstance(container, Success):
-                return self.map(container.unwrap())
-            return container
+            pass
 
         def value_or(self, default_value):
             """Returns the value for successful container."""
-            return self._inner_value
+            pass
 
     def swap(self):
         """Successes swap to :class:`Failure`."""
-        return Failure(self._inner_value)
+        pass
 
     def unwrap(self) -> _ValueType_co:
         """Returns the unwrapped value from successful container."""
-        return self._inner_value
+        pass
 
     def failure(self) -> Never:
         """Raises an exception for successful container."""
-        raise UnwrapFailedError(self)
-
-
-# Aliases:
-
-#: Alias for ``Result[_ValueType_co, Exception]``.
+        pass
 ResultE: TypeAlias = Result[_ValueType_co, Exception]
-
-
-# Decorators:
-
 _ExceptionType = TypeVar('_ExceptionType', bound=Exception)
 
+@overload
+def safe(function: Callable[_FuncParams, _ValueType_co], /) -> Callable[_FuncParams, ResultE[_ValueType_co]]:
+    pass
 
 @overload
-def safe(
-    function: Callable[_FuncParams, _ValueType_co],
-    /,
-) -> Callable[_FuncParams, ResultE[_ValueType_co]]: ...
+def safe(exceptions: tuple[type[_ExceptionType], ...]) -> Callable[[Callable[_FuncParams, _ValueType_co]], Callable[_FuncParams, Result[_ValueType_co, _ExceptionType]]]:
+    pass
 
-
-@overload
-def safe(
-    exceptions: tuple[type[_ExceptionType], ...],
-) -> Callable[
-    [Callable[_FuncParams, _ValueType_co]],
-    Callable[_FuncParams, Result[_ValueType_co, _ExceptionType]],
-]: ...
-
-
-def safe(  # noqa: WPS234
-    exceptions: (
-        Callable[_FuncParams, _ValueType_co] | tuple[type[_ExceptionType], ...]
-    ),
-) -> (
-    Callable[_FuncParams, ResultE[_ValueType_co]]
-    | Callable[
-        [Callable[_FuncParams, _ValueType_co]],
-        Callable[_FuncParams, Result[_ValueType_co, _ExceptionType]],
-    ]
-):
+def safe(exceptions: Callable[_FuncParams, _ValueType_co] | tuple[type[_ExceptionType], ...]) -> Callable[_FuncParams, ResultE[_ValueType_co]] | Callable[[Callable[_FuncParams, _ValueType_co]], Callable[_FuncParams, Result[_ValueType_co, _ExceptionType]]]:
     """
     Decorator to convert exception-throwing function to ``Result`` container.
 
@@ -537,34 +443,9 @@ def safe(  # noqa: WPS234
     Similar to :func:`returns.io.impure_safe`
     and :func:`returns.future.future_safe` decorators.
     """
+    pass
 
-    def factory(
-        inner_function: Callable[_FuncParams, _ValueType_co],
-        inner_exceptions: tuple[type[_ExceptionType], ...],
-    ) -> Callable[_FuncParams, Result[_ValueType_co, _ExceptionType]]:
-        @wraps(inner_function)
-        def decorator(
-            *args: _FuncParams.args,
-            **kwargs: _FuncParams.kwargs,
-        ) -> Result[_ValueType_co, _ExceptionType]:
-            try:
-                return Success(inner_function(*args, **kwargs))
-            except inner_exceptions as exc:
-                return Failure(exc)
-
-        return decorator
-
-    if isinstance(exceptions, tuple):
-        return lambda function: factory(function, exceptions)
-    return factory(
-        exceptions,
-        (Exception,),  # type: ignore[arg-type]
-    )
-
-
-def attempt(
-    func: Callable[[_FirstType], _NewValueType],
-) -> Callable[[_FirstType], Result[_NewValueType, _FirstType]]:
+def attempt(func: Callable[[_FirstType], _NewValueType]) -> Callable[[_FirstType], Result[_NewValueType, _FirstType]]:
     """
     Decorator to convert exception-throwing function to ``Result`` container.
 
@@ -587,12 +468,4 @@ def attempt(
         >>> assert parse_json('incorrect input') == Failure('incorrect input')
 
     """
-
-    @wraps(func)
-    def decorator(arg: _FirstType) -> Result[_NewValueType, _FirstType]:
-        try:
-            return Success(func(arg))
-        except Exception:
-            return Failure(arg)
-
-    return decorator
+    pass

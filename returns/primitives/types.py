@@ -1,9 +1,6 @@
 from typing import Any
-
 from typing_extensions import Never, Self
-
 from returns.primitives.exceptions import ImmutableStateError
-
 
 class Immutable:
     """
@@ -28,7 +25,6 @@ class Immutable:
     See :class:`returns.primitives.container.BaseContainer` for examples.
 
     """
-
     __slots__ = ()
 
     def __copy__(self) -> Self:
@@ -43,6 +39,6 @@ class Immutable:
         """Makes inner state of the containers immutable for modification."""
         raise ImmutableStateError
 
-    def __delattr__(self, attr_name: str) -> Never:  # noqa: WPS603
+    def __delattr__(self, attr_name: str) -> Never:
         """Makes inner state of the containers immutable for deletion."""
         raise ImmutableStateError

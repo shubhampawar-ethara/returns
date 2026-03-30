@@ -3,23 +3,18 @@ from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager
 from inspect import FrameInfo, stack
 from typing import TypeVar, overload
-
 from returns.result import Failure
-
 _FunctionType = TypeVar('_FunctionType', bound=Callable)
 
+@overload
+def collect_traces() -> AbstractContextManager[None]:
+    pass
 
 @overload
-def collect_traces() -> AbstractContextManager[None]: ...
+def collect_traces(function: _FunctionType) -> _FunctionType:
+    pass
 
-
-@overload
-def collect_traces(function: _FunctionType) -> _FunctionType: ...
-
-
-def collect_traces(
-    function: _FunctionType | None = None,
-) -> _FunctionType | AbstractContextManager[None]:
+def collect_traces(function: _FunctionType | None=None) -> _FunctionType | AbstractContextManager[None]:
     """
     Context Manager/Decorator to active traces collect to the Failures.
 
@@ -57,19 +52,7 @@ def collect_traces(
         # doctest: # noqa: DAR301, E501
 
     """
-
-    @contextmanager
-    def factory() -> Iterator[None]:
-        unpatched_get_trace = getattr(Failure, '_get_trace')  # noqa: B009
-        substitute_get_trace = types.MethodType(_get_trace, Failure)
-        setattr(Failure, '_get_trace', substitute_get_trace)  # noqa: B010
-        try:  # noqa: WPS501
-            yield
-        finally:
-            setattr(Failure, '_get_trace', unpatched_get_trace)  # noqa: B010
-
-    return factory()(function) if function else factory()
-
+    pass
 
 def _get_trace(_self: Failure) -> list[FrameInfo] | None:
     """
@@ -89,5 +72,4 @@ def _get_trace(_self: Failure) -> list[FrameInfo] | None:
         - https://github.com/dry-python/returns/issues/409
 
     """
-    current_stack = stack()
-    return current_stack[2:]
+    pass

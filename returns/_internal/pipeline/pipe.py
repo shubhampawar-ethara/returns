@@ -1,6 +1,5 @@
 from returns._internal.pipeline.flow import flow
 
-
 def pipe(*functions):
     """
     Allows to compose a value and up to 7 functions that use this value.
@@ -31,4 +30,4 @@ def pipe(*functions):
         - https://github.com/gcanti/fp-ts/blob/master/src/pipeable.ts
 
     """
-    return lambda instance: flow(instance, *functions)
+    pass

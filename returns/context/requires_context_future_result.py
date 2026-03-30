@@ -1,8 +1,6 @@
 from __future__ import annotations
-
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Any, ClassVar, TypeAlias, TypeVar, final
-
 from returns._internal.futures import _reader_future_result
 from returns.context import NoDeps
 from returns.future import Future, FutureResult
@@ -11,47 +9,20 @@ from returns.io import IO, IOResult
 from returns.primitives.container import BaseContainer
 from returns.primitives.hkt import Kind3, SupportsKind3, dekind
 from returns.result import Result
-
 if TYPE_CHECKING:
     from returns.context.requires_context import RequiresContext
-    from returns.context.requires_context_ioresult import (
-        ReaderIOResult,
-        RequiresContextIOResult,
-    )
+    from returns.context.requires_context_ioresult import ReaderIOResult, RequiresContextIOResult
     from returns.context.requires_context_result import RequiresContextResult
-
-# Context:
 _EnvType_contra = TypeVar('_EnvType_contra', contravariant=True)
 _NewEnvType = TypeVar('_NewEnvType')
-
-# Result:
 _ValueType_co = TypeVar('_ValueType_co', covariant=True)
 _NewValueType = TypeVar('_NewValueType')
 _ErrorType_co = TypeVar('_ErrorType_co', covariant=True)
 _NewErrorType = TypeVar('_NewErrorType')
-
-# Helpers:
 _FirstType = TypeVar('_FirstType')
 
-
 @final
-class RequiresContextFutureResult(  # type: ignore[type-var]
-    BaseContainer,
-    SupportsKind3[
-        'RequiresContextFutureResult',
-        _ValueType_co,
-        _ErrorType_co,
-        _EnvType_contra,
-    ],
-    reader_future_result.ReaderFutureResultBasedN[
-        _ValueType_co,
-        _ErrorType_co,
-        _EnvType_contra,
-    ],
-    future_result.FutureResultLike3[
-        _ValueType_co, _ErrorType_co, _EnvType_contra
-    ],
-):
+class RequiresContextFutureResult(BaseContainer, SupportsKind3['RequiresContextFutureResult', _ValueType_co, _ErrorType_co, _EnvType_contra], reader_future_result.ReaderFutureResultBasedN[_ValueType_co, _ErrorType_co, _EnvType_contra], future_result.FutureResultLike3[_ValueType_co, _ErrorType_co, _EnvType_contra]):
     """
     The ``RequiresContextFutureResult`` combinator.
 
@@ -100,25 +71,11 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
         - https://bit.ly/2RwP4fp
 
     """
-
     __slots__ = ()
-
-    #: Inner value of `RequiresContext`
-    #: is just a function that returns `FutureResult`.
-    #: This field has an extra 'RequiresContext' just because `mypy` needs it.
-    _inner_value: Callable[
-        [_EnvType_contra], FutureResult[_ValueType_co, _ErrorType_co]
-    ]
-
-    #: A convenient placeholder to call methods created by `.from_value()`.
+    _inner_value: Callable[[_EnvType_contra], FutureResult[_ValueType_co, _ErrorType_co]]
     no_args: ClassVar[NoDeps] = object()
 
-    def __init__(
-        self,
-        inner_value: Callable[
-            [_EnvType_contra], FutureResult[_ValueType_co, _ErrorType_co]
-        ],
-    ) -> None:
+    def __init__(self, inner_value: Callable[[_EnvType_contra], FutureResult[_ValueType_co, _ErrorType_co]]) -> None:
         """
         Public constructor for this type. Also required for typing.
 
@@ -139,9 +96,7 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
         """
         super().__init__(inner_value)
 
-    def __call__(
-        self, deps: _EnvType_contra
-    ) -> FutureResult[_ValueType_co, _ErrorType_co]:
+    def __call__(self, deps: _EnvType_contra) -> FutureResult[_ValueType_co, _ErrorType_co]:
         """
         Evaluates the wrapped function.
 
@@ -171,11 +126,7 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
         """
         return self._inner_value(deps)
 
-    def swap(
-        self,
-    ) -> RequiresContextFutureResult[
-        _ErrorType_co, _ValueType_co, _EnvType_contra
-    ]:
+    def swap(self) -> RequiresContextFutureResult[_ErrorType_co, _ValueType_co, _EnvType_contra]:
         """
         Swaps value and error types.
 
@@ -197,14 +148,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           >>> assert anyio.run(failure.swap(), ...) == IOSuccess(1)
 
         """
-        return RequiresContextFutureResult(lambda deps: self(deps).swap())
+        pass
 
-    def map(
-        self,
-        function: Callable[[_ValueType_co], _NewValueType],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _ErrorType_co, _EnvType_contra
-    ]:
+    def map(self, function: Callable[[_ValueType_co], _NewValueType]) -> RequiresContextFutureResult[_NewValueType, _ErrorType_co, _EnvType_contra]:
         """
         Composes successful container with a pure function.
 
@@ -223,21 +169,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... )(...).awaitable) == IOFailure(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: self(deps).map(function),
-        )
+        pass
 
-    def apply(
-        self,
-        container: Kind3[
-            RequiresContextFutureResult,
-            Callable[[_ValueType_co], _NewValueType],
-            _ErrorType_co,
-            _EnvType_contra,
-        ],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _ErrorType_co, _EnvType_contra
-    ]:
+    def apply(self, container: Kind3[RequiresContextFutureResult, Callable[[_ValueType_co], _NewValueType], _ErrorType_co, _EnvType_contra]) -> RequiresContextFutureResult[_NewValueType, _ErrorType_co, _EnvType_contra]:
         """
         Calls a wrapped function in a container on this container.
 
@@ -265,24 +199,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure('a')
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: self(deps).apply(dekind(container)(deps)),
-        )
+        pass
 
-    def bind(
-        self,
-        function: Callable[
-            [_ValueType_co],
-            Kind3[
-                RequiresContextFutureResult,
-                _NewValueType,
-                _ErrorType_co,
-                _EnvType_contra,
-            ],
-        ],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _ErrorType_co, _EnvType_contra
-    ]:
+    def bind(self, function: Callable[[_ValueType_co], Kind3[RequiresContextFutureResult, _NewValueType, _ErrorType_co, _EnvType_contra]]) -> RequiresContextFutureResult[_NewValueType, _ErrorType_co, _EnvType_contra]:
         """
         Composes this container with a function returning the same type.
 
@@ -311,34 +230,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(2)
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: self(deps).bind(
-                lambda inner: dekind(  # type: ignore[misc]
-                    function(inner),
-                )(deps),
-            ),
-        )
-
-    #: Alias for `bind_context_future_result` method,
-    #: it is the same as `bind` here.
+        pass
     bind_context_future_result = bind
 
-    def bind_async(
-        self,
-        function: Callable[
-            [_ValueType_co],
-            Awaitable[
-                Kind3[
-                    RequiresContextFutureResult,
-                    _NewValueType,
-                    _ErrorType_co,
-                    _EnvType_contra,
-                ],
-            ],
-        ],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _ErrorType_co, _EnvType_contra
-    ]:
+    def bind_async(self, function: Callable[[_ValueType_co], Awaitable[Kind3[RequiresContextFutureResult, _NewValueType, _ErrorType_co, _EnvType_contra],]]) -> RequiresContextFutureResult[_NewValueType, _ErrorType_co, _EnvType_contra]:
         """
         Composes this container with a async function returning the same type.
 
@@ -367,26 +262,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: FutureResult(
-                _reader_future_result.async_bind_async(
-                    function,
-                    self,
-                    deps,
-                )
-            ),
-        )
-
-    #: Alias for `bind_async_context_future_result` method,
-    #: it is the same as `bind_async` here.
+        pass
     bind_async_context_future_result = bind_async
 
-    def bind_awaitable(
-        self,
-        function: Callable[[_ValueType_co], Awaitable[_NewValueType]],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _ErrorType_co, _EnvType_contra
-    ]:
+    def bind_awaitable(self, function: Callable[[_ValueType_co], Awaitable[_NewValueType]]) -> RequiresContextFutureResult[_NewValueType, _ErrorType_co, _EnvType_contra]:
         """
         Allows to compose a container and a regular ``async`` function.
 
@@ -418,18 +297,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: self(deps).bind_awaitable(function),
-        )
+        pass
 
-    def bind_result(
-        self,
-        function: Callable[
-            [_ValueType_co], Result[_NewValueType, _ErrorType_co]
-        ],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _ErrorType_co, _EnvType_contra
-    ]:
+    def bind_result(self, function: Callable[[_ValueType_co], Result[_NewValueType, _ErrorType_co]]) -> RequiresContextFutureResult[_NewValueType, _ErrorType_co, _EnvType_contra]:
         """
         Binds ``Result`` returning function to the current container.
 
@@ -458,19 +328,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(':(')
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: self(deps).bind_result(function),
-        )
+        pass
 
-    def bind_context(
-        self,
-        function: Callable[
-            [_ValueType_co],
-            RequiresContext[_NewValueType, _EnvType_contra],
-        ],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _ErrorType_co, _EnvType_contra
-    ]:
+    def bind_context(self, function: Callable[[_ValueType_co], RequiresContext[_NewValueType, _EnvType_contra]]) -> RequiresContextFutureResult[_NewValueType, _ErrorType_co, _EnvType_contra]:
         """
         Binds ``RequiresContext`` returning function to current container.
 
@@ -498,23 +358,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(0)
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: self(deps).map(
-                lambda inner: function(inner)(deps),  # type: ignore[misc]
-            ),
-        )
+        pass
 
-    def bind_context_result(
-        self,
-        function: Callable[
-            [_ValueType_co],
-            RequiresContextResult[
-                _NewValueType, _ErrorType_co, _EnvType_contra
-            ],
-        ],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _ErrorType_co, _EnvType_contra
-    ]:
+    def bind_context_result(self, function: Callable[[_ValueType_co], RequiresContextResult[_NewValueType, _ErrorType_co, _EnvType_contra]]) -> RequiresContextFutureResult[_NewValueType, _ErrorType_co, _EnvType_contra]:
         """
         Binds ``RequiresContextResult`` returning function to the current one.
 
@@ -545,23 +391,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           >>> assert anyio.run(instance.awaitable) == IOFailure(2)
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: self(deps).bind_result(
-                lambda inner: function(inner)(deps),  # type: ignore[misc]
-            ),
-        )
+        pass
 
-    def bind_context_ioresult(
-        self,
-        function: Callable[
-            [_ValueType_co],
-            RequiresContextIOResult[
-                _NewValueType, _ErrorType_co, _EnvType_contra
-            ],
-        ],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _ErrorType_co, _EnvType_contra
-    ]:
+    def bind_context_ioresult(self, function: Callable[[_ValueType_co], RequiresContextIOResult[_NewValueType, _ErrorType_co, _EnvType_contra]]) -> RequiresContextFutureResult[_NewValueType, _ErrorType_co, _EnvType_contra]:
         """
         Binds ``RequiresContextIOResult`` returning function to the current one.
 
@@ -591,18 +423,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           >>> assert anyio.run(instance.awaitable) == IOFailure(2)
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: self(deps).bind_ioresult(
-                lambda inner: function(inner)(deps),  # type: ignore[misc]
-            ),
-        )
+        pass
 
-    def bind_io(
-        self,
-        function: Callable[[_ValueType_co], IO[_NewValueType]],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _ErrorType_co, _EnvType_contra
-    ]:
+    def bind_io(self, function: Callable[[_ValueType_co], IO[_NewValueType]]) -> RequiresContextFutureResult[_NewValueType, _ErrorType_co, _EnvType_contra]:
         """
         Binds ``IO`` returning function to the current container.
 
@@ -626,18 +449,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: self(deps).bind_io(function),
-        )
+        pass
 
-    def bind_ioresult(
-        self,
-        function: Callable[
-            [_ValueType_co], IOResult[_NewValueType, _ErrorType_co]
-        ],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _ErrorType_co, _EnvType_contra
-    ]:
+    def bind_ioresult(self, function: Callable[[_ValueType_co], IOResult[_NewValueType, _ErrorType_co]]) -> RequiresContextFutureResult[_NewValueType, _ErrorType_co, _EnvType_contra]:
         """
         Binds ``IOResult`` returning function to the current container.
 
@@ -665,16 +479,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(':(')
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: self(deps).bind_ioresult(function),
-        )
+        pass
 
-    def bind_future(
-        self,
-        function: Callable[[_ValueType_co], Future[_NewValueType]],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _ErrorType_co, _EnvType_contra
-    ]:
+    def bind_future(self, function: Callable[[_ValueType_co], Future[_NewValueType]]) -> RequiresContextFutureResult[_NewValueType, _ErrorType_co, _EnvType_contra]:
         """
         Binds ``Future`` returning function to the current container.
 
@@ -702,19 +509,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(':(')
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: self(deps).bind_future(function),
-        )
+        pass
 
-    def bind_future_result(
-        self,
-        function: Callable[
-            [_ValueType_co],
-            FutureResult[_NewValueType, _ErrorType_co],
-        ],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _ErrorType_co, _EnvType_contra
-    ]:
+    def bind_future_result(self, function: Callable[[_ValueType_co], FutureResult[_NewValueType, _ErrorType_co]]) -> RequiresContextFutureResult[_NewValueType, _ErrorType_co, _EnvType_contra]:
         """
         Binds ``FutureResult`` returning function to the current container.
 
@@ -742,16 +539,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(':(')
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: self(deps).bind(function),
-        )
+        pass
 
-    def bind_async_future(
-        self,
-        function: Callable[[_ValueType_co], Awaitable[Future[_NewValueType]]],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _ErrorType_co, _EnvType_contra
-    ]:
+    def bind_async_future(self, function: Callable[[_ValueType_co], Awaitable[Future[_NewValueType]]]) -> RequiresContextFutureResult[_NewValueType, _ErrorType_co, _EnvType_contra]:
         """
         Binds ``Future`` returning async function to the current container.
 
@@ -779,19 +569,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(':(')
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: self(deps).bind_async_future(function),
-        )
+        pass
 
-    def bind_async_future_result(
-        self,
-        function: Callable[
-            [_ValueType_co],
-            Awaitable[FutureResult[_NewValueType, _ErrorType_co]],
-        ],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _ErrorType_co, _EnvType_contra
-    ]:
+    def bind_async_future_result(self, function: Callable[[_ValueType_co], Awaitable[FutureResult[_NewValueType, _ErrorType_co]]]) -> RequiresContextFutureResult[_NewValueType, _ErrorType_co, _EnvType_contra]:
         """
         Bind ``FutureResult`` returning async function to the current container.
 
@@ -821,16 +601,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(':(')
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: self(deps).bind_async(function),
-        )
+        pass
 
-    def alt(
-        self,
-        function: Callable[[_ErrorType_co], _NewErrorType],
-    ) -> RequiresContextFutureResult[
-        _ValueType_co, _NewErrorType, _EnvType_contra
-    ]:
+    def alt(self, function: Callable[[_ErrorType_co], _NewErrorType]) -> RequiresContextFutureResult[_ValueType_co, _NewErrorType, _EnvType_contra]:
         """
         Composes failed container with a pure function.
 
@@ -855,24 +628,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(2)
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: self(deps).alt(function),
-        )
+        pass
 
-    def lash(
-        self,
-        function: Callable[
-            [_ErrorType_co],
-            Kind3[
-                RequiresContextFutureResult,
-                _ValueType_co,
-                _NewErrorType,
-                _EnvType_contra,
-            ],
-        ],
-    ) -> RequiresContextFutureResult[
-        _ValueType_co, _NewErrorType, _EnvType_contra
-    ]:
+    def lash(self, function: Callable[[_ErrorType_co], Kind3[RequiresContextFutureResult, _ValueType_co, _NewErrorType, _EnvType_contra]]) -> RequiresContextFutureResult[_ValueType_co, _NewErrorType, _EnvType_contra]:
         """
         Composes this container with a function returning the same type.
 
@@ -905,26 +663,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOSuccess('baa')
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: self(deps).lash(
-                lambda inner: function(inner)(deps),  # type: ignore
-            ),
-        )
+        pass
 
-    def compose_result(
-        self,
-        function: Callable[
-            [Result[_ValueType_co, _ErrorType_co]],
-            Kind3[
-                RequiresContextFutureResult,
-                _NewValueType,
-                _ErrorType_co,
-                _EnvType_contra,
-            ],
-        ],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _ErrorType_co, _EnvType_contra
-    ]:
+    def compose_result(self, function: Callable[[Result[_ValueType_co, _ErrorType_co]], Kind3[RequiresContextFutureResult, _NewValueType, _ErrorType_co, _EnvType_contra]]) -> RequiresContextFutureResult[_NewValueType, _ErrorType_co, _EnvType_contra]:
         """
         Composes inner ``Result`` with ``ReaderFutureResult`` returning func.
 
@@ -955,20 +696,9 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: FutureResult(
-                _reader_future_result.async_compose_result(
-                    function,
-                    self,
-                    deps,
-                ),
-            ),
-        )
+        pass
 
-    def modify_env(
-        self,
-        function: Callable[[_NewEnvType], _EnvType_contra],
-    ) -> RequiresContextFutureResult[_ValueType_co, _ErrorType_co, _NewEnvType]:
+    def modify_env(self, function: Callable[[_NewEnvType], _EnvType_contra]) -> RequiresContextFutureResult[_ValueType_co, _ErrorType_co, _NewEnvType]:
         """
         Allows to modify the environment type.
 
@@ -988,14 +718,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           >>> assert anyio.run(div(3).modify_env(int), '0').failure()
 
         """
-        return RequiresContextFutureResult(lambda deps: self(function(deps)))
+        pass
 
     @classmethod
-    def ask(
-        cls,
-    ) -> RequiresContextFutureResult[
-        _EnvType_contra, _ErrorType_co, _EnvType_contra
-    ]:
+    def ask(cls) -> RequiresContextFutureResult[_EnvType_contra, _ErrorType_co, _EnvType_contra]:
         """
         Is used to get the current dependencies inside the call stack.
 
@@ -1021,13 +747,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOSuccess('1')
 
         """
-        return RequiresContextFutureResult(FutureResult.from_value)
+        pass
 
     @classmethod
-    def from_result(
-        cls,
-        inner_value: Result[_NewValueType, _NewErrorType],
-    ) -> RequiresContextFutureResult[_NewValueType, _NewErrorType, NoDeps]:
+    def from_result(cls, inner_value: Result[_NewValueType, _NewErrorType]) -> RequiresContextFutureResult[_NewValueType, _NewErrorType, NoDeps]:
         """
         Creates new container with ``Result`` as a unit value.
 
@@ -1049,15 +772,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda _: FutureResult.from_result(inner_value),
-        )
+        pass
 
     @classmethod
-    def from_io(
-        cls,
-        inner_value: IO[_NewValueType],
-    ) -> RequiresContextFutureResult[_NewValueType, Any, NoDeps]:
+    def from_io(cls, inner_value: IO[_NewValueType]) -> RequiresContextFutureResult[_NewValueType, Any, NoDeps]:
         """
         Creates new container from successful ``IO`` value.
 
@@ -1073,15 +791,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOSuccess(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: FutureResult.from_io(inner_value),
-        )
+        pass
 
     @classmethod
-    def from_failed_io(
-        cls,
-        inner_value: IO[_NewErrorType],
-    ) -> RequiresContextFutureResult[Any, _NewErrorType, NoDeps]:
+    def from_failed_io(cls, inner_value: IO[_NewErrorType]) -> RequiresContextFutureResult[Any, _NewErrorType, NoDeps]:
         """
         Creates a new container from failed ``IO`` value.
 
@@ -1097,15 +810,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: FutureResult.from_failed_io(inner_value),
-        )
+        pass
 
     @classmethod
-    def from_ioresult(
-        cls,
-        inner_value: IOResult[_NewValueType, _NewErrorType],
-    ) -> RequiresContextFutureResult[_NewValueType, _NewErrorType, NoDeps]:
+    def from_ioresult(cls, inner_value: IOResult[_NewValueType, _NewErrorType]) -> RequiresContextFutureResult[_NewValueType, _NewErrorType, NoDeps]:
         """
         Creates new container with ``IOResult`` as a unit value.
 
@@ -1126,15 +834,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda _: FutureResult.from_ioresult(inner_value),
-        )
+        pass
 
     @classmethod
-    def from_future(
-        cls,
-        inner_value: Future[_NewValueType],
-    ) -> RequiresContextFutureResult[_NewValueType, Any, NoDeps]:
+    def from_future(cls, inner_value: Future[_NewValueType]) -> RequiresContextFutureResult[_NewValueType, Any, NoDeps]:
         """
         Creates new container with successful ``Future`` as a unit value.
 
@@ -1151,15 +854,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOSuccess(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda _: FutureResult.from_future(inner_value),
-        )
+        pass
 
     @classmethod
-    def from_failed_future(
-        cls,
-        inner_value: Future[_NewErrorType],
-    ) -> RequiresContextFutureResult[Any, _NewErrorType, NoDeps]:
+    def from_failed_future(cls, inner_value: Future[_NewErrorType]) -> RequiresContextFutureResult[Any, _NewErrorType, NoDeps]:
         """
         Creates new container with failed ``Future`` as a unit value.
 
@@ -1178,17 +876,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda _: FutureResult.from_failed_future(inner_value),
-        )
+        pass
 
     @classmethod
-    def from_future_result_context(
-        cls,
-        inner_value: ReaderFutureResult[
-            _NewValueType, _NewErrorType, _NewEnvType
-        ],
-    ) -> ReaderFutureResult[_NewValueType, _NewErrorType, _NewEnvType]:
+    def from_future_result_context(cls, inner_value: ReaderFutureResult[_NewValueType, _NewErrorType, _NewEnvType]) -> ReaderFutureResult[_NewValueType, _NewErrorType, _NewEnvType]:
         """
         Creates new container with ``ReaderFutureResult`` as a unit value.
 
@@ -1213,13 +904,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(1)
 
         """
-        return inner_value
+        pass
 
     @classmethod
-    def from_future_result(
-        cls,
-        inner_value: FutureResult[_NewValueType, _NewErrorType],
-    ) -> RequiresContextFutureResult[_NewValueType, _NewErrorType, NoDeps]:
+    def from_future_result(cls, inner_value: FutureResult[_NewValueType, _NewErrorType]) -> RequiresContextFutureResult[_NewValueType, _NewErrorType, NoDeps]:
         """
         Creates new container with ``FutureResult`` as a unit value.
 
@@ -1245,18 +933,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(1)
 
         """
-        return RequiresContextFutureResult(lambda _: inner_value)
+        pass
 
     @classmethod
-    def from_typecast(
-        cls,
-        inner_value: RequiresContext[
-            FutureResult[_NewValueType, _NewErrorType],
-            _EnvType_contra,
-        ],
-    ) -> RequiresContextFutureResult[
-        _NewValueType, _NewErrorType, _EnvType_contra
-    ]:
+    def from_typecast(cls, inner_value: RequiresContext[FutureResult[_NewValueType, _NewErrorType], _EnvType_contra]) -> RequiresContextFutureResult[_NewValueType, _NewErrorType, _EnvType_contra]:
         """
         You might end up with ``RequiresContext[FutureResult]`` as a value.
 
@@ -1287,13 +967,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(1)
 
         """
-        return RequiresContextFutureResult(inner_value)
+        pass
 
     @classmethod
-    def from_context(
-        cls,
-        inner_value: RequiresContext[_NewValueType, _NewEnvType],
-    ) -> RequiresContextFutureResult[_NewValueType, Any, _NewEnvType]:
+    def from_context(cls, inner_value: RequiresContext[_NewValueType, _NewEnvType]) -> RequiresContextFutureResult[_NewValueType, Any, _NewEnvType]:
         """
         Creates new container from ``RequiresContext`` as a success unit.
 
@@ -1311,15 +988,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOSuccess(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: FutureResult.from_value(inner_value(deps)),
-        )
+        pass
 
     @classmethod
-    def from_failed_context(
-        cls,
-        inner_value: RequiresContext[_NewValueType, _NewEnvType],
-    ) -> RequiresContextFutureResult[Any, _NewValueType, _NewEnvType]:
+    def from_failed_context(cls, inner_value: RequiresContext[_NewValueType, _NewEnvType]) -> RequiresContextFutureResult[Any, _NewValueType, _NewEnvType]:
         """
         Creates new container from ``RequiresContext`` as a failure unit.
 
@@ -1337,19 +1009,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: FutureResult.from_failure(inner_value(deps)),
-        )
+        pass
 
     @classmethod
-    def from_result_context(
-        cls,
-        inner_value: RequiresContextResult[
-            _NewValueType,
-            _NewErrorType,
-            _NewEnvType,
-        ],
-    ) -> ReaderFutureResult[_NewValueType, _NewErrorType, _NewEnvType]:
+    def from_result_context(cls, inner_value: RequiresContextResult[_NewValueType, _NewErrorType, _NewEnvType]) -> ReaderFutureResult[_NewValueType, _NewErrorType, _NewEnvType]:
         """
         Creates new container from ``RequiresContextResult`` as a unit value.
 
@@ -1374,15 +1037,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: FutureResult.from_result(inner_value(deps)),
-        )
+        pass
 
     @classmethod
-    def from_ioresult_context(
-        cls,
-        inner_value: ReaderIOResult[_NewValueType, _NewErrorType, _NewEnvType],
-    ) -> ReaderFutureResult[_NewValueType, _NewErrorType, _NewEnvType]:
+    def from_ioresult_context(cls, inner_value: ReaderIOResult[_NewValueType, _NewErrorType, _NewEnvType]) -> ReaderFutureResult[_NewValueType, _NewErrorType, _NewEnvType]:
         """
         Creates new container from ``RequiresContextIOResult`` as a unit value.
 
@@ -1407,15 +1065,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ) == IOFailure(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda deps: FutureResult.from_ioresult(inner_value(deps)),
-        )
+        pass
 
     @classmethod
-    def from_value(
-        cls,
-        inner_value: _FirstType,
-    ) -> RequiresContextFutureResult[_FirstType, Any, NoDeps]:
+    def from_value(cls, inner_value: _FirstType) -> RequiresContextFutureResult[_FirstType, Any, NoDeps]:
         """
         Creates new container with successful ``FutureResult`` as a unit value.
 
@@ -1430,15 +1083,10 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ).awaitable) == IOSuccess(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda _: FutureResult.from_value(inner_value),
-        )
+        pass
 
     @classmethod
-    def from_failure(
-        cls,
-        inner_value: _FirstType,
-    ) -> RequiresContextFutureResult[Any, _FirstType, NoDeps]:
+    def from_failure(cls, inner_value: _FirstType) -> RequiresContextFutureResult[Any, _FirstType, NoDeps]:
         """
         Creates new container with failed ``FutureResult`` as a unit value.
 
@@ -1453,26 +1101,7 @@ class RequiresContextFutureResult(  # type: ignore[type-var]
           ... ).awaitable) == IOFailure(1)
 
         """
-        return RequiresContextFutureResult(
-            lambda _: FutureResult.from_failure(inner_value),
-        )
-
-
-# Aliases:
-
-#: Alias for a popular case when ``Result`` has ``Exception`` as error type.
-RequiresContextFutureResultE: TypeAlias = RequiresContextFutureResult[
-    _ValueType_co,
-    Exception,
-    _EnvType_contra,
-]
-
-#: Sometimes `RequiresContextFutureResult` is too long to type.
+        pass
+RequiresContextFutureResultE: TypeAlias = RequiresContextFutureResult[_ValueType_co, Exception, _EnvType_contra]
 ReaderFutureResult: TypeAlias = RequiresContextFutureResult
-
-#: Alias to save you some typing. Uses ``Exception`` as error type.
-ReaderFutureResultE: TypeAlias = RequiresContextFutureResult[
-    _ValueType_co,
-    Exception,
-    _EnvType_contra,
-]
+ReaderFutureResultE: TypeAlias = RequiresContextFutureResult[_ValueType_co, Exception, _EnvType_contra]
